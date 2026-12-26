@@ -1,0 +1,29 @@
+0x8598   # BLOAD ,R: la direccion de arranque de la cabecera de la cinta
+0x8622   # gancho H.KEYI: 0x874C escribe jp en 0xFD9A y 0x8742 la direccion en 0xFD9B
+0x89B0   # la otra forma de pintar una fila: 0x8965-0x896E escribe 0x898B o 0x89B0 en el call de 0x897F
+# Tabla de 21 rutinas de 0x8E50 (jp (hl) de 0x8E4F): lo que pasa al tocar un objeto, segun su clase (0x90B6)
+0x8E7A   # clase 0
+0x8EA8   # clases 1-4, 9, 12, 13, 15, 17, 19 y 20
+0x8ED9   # clase 5
+0x8EF0   # clase 6
+0x8EF5   # clase 7
+0x8EFA   # clase 8
+0x8EFF   # clase 10
+0x8F0E   # clase 11
+0x8F2E   # clase 14
+0x8F04   # clase 16
+0x8F09   # clase 18
+# Tabla de 8 rutinas de 0x96B3 (jp (hl) de 0x96B2): subir un sprite de cada tamano (IY+5)
+0x96E9   # tamano 0
+0x9706   # tamano 1
+0x976D   # tamano 2
+0x992F   # tamano 3
+0x97B3   # tamano 4
+0x9855   # tamano 5
+0x98B2   # tamano 6
+0x973A   # tamano 7
+#
+# Trozos a los que no llega nadie: ni call, ni jp, ni jr, ni la palabra suelta en los cuatro listados. Son codigo por lo que hacen.
+0x85E3   # detras de un ret: devuelve en A lo ultimo que leyo 0x859B (0x85DC escribe su operando)
+0x8661   # quita el bit 5 del registro 1 del VDP (la interrupcion)
+0x8670   # y este lo pone; acaba en jr 0x8669

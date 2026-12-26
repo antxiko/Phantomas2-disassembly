@@ -1,0 +1,76 @@
+{
+ "version": [
+  1,
+  21
+ ],
+ "blocks": [
+  {
+   "id": 53,
+   "head": "5453582e5249505045522020202020200d0000006d616b655453582076302e3862",
+   "info": "META TSX.RIPPER = makeTSX v0.8b"
+  },
+  {
+   "id": 53,
+   "head": "5453582e4c4f414420202020202020200900000052554e224341533a22",
+   "info": "META TSX.LOAD = RUN\"CAS:\""
+  },
+  {
+   "id": 53,
+   "head": "544f5345432e4e414d452020202020203e0000005068616e746f6d61732032202831393837292844696e616d696329284553295b616b612056616d706972655d5b52554e274341532d275d5b76302e38625d",
+   "info": "META TOSEC.NAME = Phantomas 2 (1987)(Dinamic)(ES)[aka Vampire][RUN'CAS-'][v0.8b]"
+  },
+  {
+   "id": 50,
+   "head": "390009000b5068616e746f6d61732032010744696e616d6963020744696e616d696303043139383704026573050467616d6506012d07012d08012d",
+   "info": "ARCHIVE 0x00=Phantomas 2 | 0x01=Dinamic | 0x02=Dinamic | 0x03=1987 | 0x04=es | 0x05=game | 0x06=- | 0x07=- | 0x08=-"
+  },
+  {
+   "id": 75,
+   "head": "5304b902fd777205b9022454",
+   "info": "KCS  pause=1107ms pilot=30717x697T bit0=1394T bit1=697T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block04.raw"
+  },
+  {
+   "id": 75,
+   "head": "da04ba02fc1d7405ba022454",
+   "info": "KCS  pause=1242ms pilot=7676x698T bit0=1396T bit1=698T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block05.raw"
+  },
+  {
+   "id": 75,
+   "head": "4d04ba02f6777405ba022454",
+   "info": "KCS  pause=1101ms pilot=30710x698T bit0=1396T bit1=698T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block06.raw"
+  },
+  {
+   "id": 75,
+   "head": "cd04ba02fc1d7505ba022454",
+   "info": "KCS  pause=1229ms pilot=7676x698T bit0=1397T bit1=698T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block07.raw"
+  },
+  {
+   "id": 75,
+   "head": "4a04b802fb777005b8022454",
+   "info": "KCS  pause=1098ms pilot=30715x696T bit0=1392T bit1=696T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block08.raw"
+  },
+  {
+   "id": 75,
+   "head": "bd04b802fc1d7105b8022454",
+   "info": "KCS  pause=1213ms pilot=7676x696T bit0=1393T bit1=696T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block09.raw"
+  },
+  {
+   "id": 75,
+   "head": "4604b502fc776b05b5022454",
+   "info": "KCS  pause=1094ms pilot=30716x693T bit0=1387T bit1=693T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block10.raw"
+  },
+  {
+   "id": 75,
+   "head": "0000b502fc1d6b05b5022454",
+   "info": "KCS  pause=0ms pilot=7676x693T bit0=1387T bit1=693T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block11.raw"
+  }
+ ]
+}

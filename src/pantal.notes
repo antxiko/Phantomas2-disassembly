@@ -1,0 +1,48 @@
+B 0x8598 EL FICHERO "pantal": la pantalla de carga. La trae con la forma de la pantalla del Spectrum (puntos por un lado y un byte de color
+B 0x8598 por casilla) y la pasa a SCREEN 2 cambiando los ocho colores.
+L 0x8598 arranque_pantalla
+D 0x859B 0x85A3 colores_spectrum Los ocho colores del Spectrum en los del MSX: 0 negro (1), azul (4), rojo (6), magenta (13), verde (2), cian (7), amarillo (10), blanco (15)
+F 0x859B 8
+L 0x85A3 pinta_pantalla
+C 0x85A3 el color negro
+C 0x85A5 BDRCLR: el borde
+C 0x85A8 FORCLR
+C 0x85AB BAKCLR
+C 0x85AE CHGCLR
+C 0x85B1 DISSCR
+C 0x85B4 INIGRP: SCREEN 2
+C 0x85B7 CLRSPR
+C 0x85BA los puntos
+C 0x85BD GRPCGP
+C 0x85C1 IX = los colores
+C 0x85C5 tres tercios de pantalla
+L 0x85C7 tercio
+C 0x85CA 256 casillas
+L 0x85CC una_casilla
+C 0x85D1 el byte de color
+C 0x85D4 a la zona de colores de la VRAM
+C 0x85D9 los ocho puntos
+C 0x85DD la casilla siguiente de la VRAM
+C 0x85E3 y la siguiente de los datos
+C 0x85E4 y su color
+C 0x85EA el tercio siguiente: 0x800 mas alla en los dos sitios
+C 0x85F4 ENASCR
+B 0x85F8 El byte de color del Spectrum (A) a los ocho bytes de color de la casilla DE.
+L 0x85F8 color_casilla
+C 0x85F9 sin el brillo ni el parpadeo
+C 0x85FC el papel, bits 3 a 5
+C 0x8607 a color del MSX
+C 0x860D la tinta, bits 0 a 2
+C 0x8615 a la mitad alta
+C 0x861B 0x2000 mas alla: los colores
+C 0x861D las ocho lineas iguales
+B 0x8624 Los ocho puntos de la casilla: en los datos, cada linea esta 256 bytes mas alla de la anterior, como en el Spectrum.
+L 0x8624 puntos_casilla
+C 0x8628 WRTVRM
+C 0x862B la linea siguiente
+D 0x8630 0x8800 relleno_8630 Relleno hasta los puntos de la pantalla
+D 0x8800 0xA000 pantalla_puntos Los puntos, 6144 bytes con el orden de la pantalla del Spectrum: tres tercios y, en cada uno, las ocho lineas por separado
+F 0x8800 32
+D 0xA000 0xA300 pantalla_colores Un byte de color por casilla: tinta en los bits 0 a 2, papel en los bits 3 a 5
+F 0xA000 32
+D 0xA300 0xA301 sobra_A300 Un byte de mas

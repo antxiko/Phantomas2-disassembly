@@ -1,0 +1,26 @@
+B 0x8598 EL FICHERO "mapa". Tambien entra aqui por el BLOAD ,R: busca en que ranura esta la RAM, copia a 0x4000 las pantallas y los sprites
+B 0x8598 que trae detras (listado "datos"), y vuelve al BASIC. El juego vuelve a poner esa RAM con lo que deja apuntado en 0xFD9C.
+L 0x8598 arranque_mapa
+C 0x8598 la ranura de la RAM de la pagina 2, donde corre esto
+C 0x859B la guarda para el fichero "juego" (0x867E)
+C 0x859E la pagina 1
+C 0x85A1 ENASLT: RAM donde estaba el BASIC
+C 0x85A4 copia
+C 0x85A7 el registro de ranuras de antes
+C 0x85AA WSLREG: lo repone
+C 0x85AD y la ranura secundaria
+C 0x85B0 en su registro
+B 0x85B4 A = la ranura de la pagina 2, con la forma que pide ENASLT.
+L 0x85B4 ranura_de_la_ram
+C 0x85B4 RSLREG
+C 0x85B7 lo guarda para reponerlo
+C 0x85BA los bits 4 y 5: la pagina 2
+C 0x85C7 EXPTBL: con el bit 7 si esa ranura esta ampliada
+C 0x85CC no lo esta: ya vale
+C 0x85CE SLTTBL: cuatro bytes mas alla
+C 0x85D3 la guarda para reponerla
+C 0x85D6 los bits 4 y 5, a los bits 2 y 3
+B 0x85DE Copia los datos a 0x4000.
+L 0x85DE copia_datos
+C 0x85E4 0x3BD0 bytes: hasta 0x7BCF
+D 0x85EA 0x85FC relleno_85EA Relleno hasta los datos

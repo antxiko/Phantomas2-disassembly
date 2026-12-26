@@ -1,0 +1,256 @@
+# Lo que el fichero "mapa" copia a la RAM de 0x4000: las 95 pantallas y los dibujos de los sprites.
+B 0x4000 LAS PANTALLAS. Cada una: columna, fila, tamano en bytes, y once listas que empiezan por cuantos elementos llevan:
+B 0x4000   tiras (6 bytes): X, altura, grupo de dibujos, direccion (0 derecha, 1 abajo, 2 y 3 en diagonal hacia arriba), veces, color
+B 0x4000   dibujos sueltos (4): X, altura, numero, color
+B 0x4000   enemigos (8): tipo, velocidad, eje, X, altura, los dos limites, bytes por dibujo
+B 0x4000   lo que cae (7): estado, X, altura, dibujo, altura de salida, altura de llegada, color
+B 0x4000   dardos (4): sentido, X, altura, donde desaparecen
+B 0x4000   ascensores (6): eje, velocidad, X, altura, los dos limites
+B 0x4000   rayos (5): tipo, reloj, X, altura, hasta donde    fuegos (5): reloj, tipo, dibujo, X, altura
+B 0x4000   cerrojos: cuantos; si hay, cuantos quedan, X y altura de la ventana, y por cada uno (4) encendido, X, altura, tipo
+B 0x4000   objetos (6): X, altura, dibujo, clase, estado (1 = esta), color
+D 0x4000 0x4057 pantalla_00_09 Columna 0, fila 9: 1 enemigos
+F 0x4000 3,1,6,6,6,6,6,6,6,6,6,6,6,1,1,8,1,1,1,1,1,1,1
+D 0x4057 0x40AA pantalla_00_08 Columna 0, fila 8: 2 enemigos, 1 dardos, 1 objetos
+F 0x4057 3,1,6,6,6,6,1,4,4,4,4,4,1,8,8,1,1,4,1,1,1,1,1,6
+D 0x40AA 0x40F5 pantalla_01_09 Columna 1, fila 9: 1 enemigos
+F 0x40AA 3,1,6,6,6,6,6,6,6,6,6,1,1,8,1,1,1,1,1,1,1
+D 0x40F5 0x4166 pantalla_01_08 Columna 1, fila 8: 3 enemigos, 1 dardos, 1 objetos
+F 0x40F5 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,4,1,8,8,8,1,1,4,1,1,1,1,1,6
+D 0x4166 0x41EE pantalla_03_09 Columna 3, fila 9: 2 enemigos, 3 dardos, 1 rayos
+F 0x4166 3,1,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,1,8,8,1,1,4,4,4,1,1,5,1,1,1
+D 0x41EE 0x4282 pantalla_04_09 Columna 4, fila 9: 2 enemigos, 1 dardos, 1 ascensores, 3 objetos
+F 0x41EE 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,8,8,1,1,4,1,6,1,1,1,1,6,6,6,1
+D 0x4282 0x4335 pantalla_05_09 Columna 5, fila 9: 1 enemigos, 1 caen, 2 dardos, 1 ascensores, 1 rayos, 1 objetos
+F 0x4282 3,1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,8,1,7,1,4,4,1,6,1,5,1,1,1,6
+D 0x4335 0x43A8 pantalla_05_08 Columna 5, fila 8: 2 enemigos, 2 dardos, 2 objetos
+F 0x4335 3,1,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,8,8,1,1,4,4,1,1,1,1,1,6,6
+D 0x43A8 0x440B pantalla_02_05 Columna 2, fila 5: 1 enemigos, 1 dardos, 3 ascensores
+F 0x43A8 3,1,6,6,6,6,6,6,6,6,1,4,4,1,8,1,1,4,1,6,6,6,1,1,1,1
+D 0x440B 0x4493 pantalla_06_06 Columna 6, fila 6: 1 enemigos, 1 dardos, 1 ascensores, 3 cerrojos, 1 objetos
+F 0x440B 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,1,8,1,1,4,1,6,1,1,1,3,4,4,4,1,6
+D 0x4493 0x44D7 pantalla_06_05 Columna 6, fila 5: 1 enemigos, 1 ascensores, 1 rayos, 1 objetos
+F 0x4493 3,1,6,6,6,1,4,4,4,1,8,1,1,1,6,1,5,1,1,1,6
+D 0x44D7 0x455E pantalla_06_07 Columna 6, fila 7: 2 enemigos, 1 dardos, 1 ascensores, 1 rayos, 3 cerrojos
+F 0x44D7 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,1,1,4,1,6,1,5,1,1,3,4,4,4,1
+D 0x455E 0x45F1 pantalla_05_06 Columna 5, fila 6: 2 dardos, 2 rayos, 2 fuegos
+F 0x455E 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,1,4,4,1,1,5,5,1,5,5,1,1
+D 0x45F1 0x468A pantalla_04_06 Columna 4, fila 6: 1 enemigos, 1 dardos, 1 ascensores, 1 rayos, 3 fuegos
+F 0x45F1 3,1,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,8,1,1,4,1,6,1,5,1,5,5,5,1,1
+D 0x468A 0x4715 pantalla_05_05 Columna 5, fila 5: 2 dardos, 1 ascensores, 2 rayos, 4 objetos
+F 0x468A 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,1,1,4,4,1,6,1,5,5,1,1,1,6,6,6,6
+D 0x4715 0x47B3 pantalla_04_07 Columna 4, fila 7: 2 enemigos, 3 fuegos, 2 objetos
+F 0x4715 3,1,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,8,8,1,1,1,1,1,5,5,5,1,1,6,6
+D 0x47B3 0x482E pantalla_04_04 Columna 4, fila 4: 1 enemigos, 2 dardos, 1 ascensores, 1 rayos, 2 cerrojos
+F 0x47B3 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,1,8,1,1,4,4,1,6,1,5,1,1,3,4,4,1
+D 0x482E 0x486B pantalla_02_03 Columna 2, fila 3: 1 enemigos, 1 ascensores, 1 objetos
+F 0x482E 3,1,6,6,6,6,1,4,1,8,1,1,1,6,1,1,1,1,6
+D 0x486B 0x48DF pantalla_02_04 Columna 2, fila 4: 2 enemigos, 1 dardos, 3 cerrojos
+F 0x486B 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,8,1,1,4,1,1,1,1,3,4,4,4,1
+D 0x48DF 0x4926 pantalla_04_01 Columna 4, fila 1: 3 enemigos
+F 0x48DF 3,1,6,6,6,6,6,1,4,1,8,8,8,1,1,1,1,1,1,1
+D 0x4926 0x4997 pantalla_04_02 Columna 4, fila 2: 2 enemigos, 1 ascensores, 3 fuegos, 2 cerrojos
+F 0x4926 3,1,6,6,6,6,1,4,4,4,4,4,4,4,1,8,8,1,1,1,6,1,1,5,5,5,1,3,4,4,1
+D 0x4997 0x49D4 pantalla_05_02 Columna 5, fila 2: 1 enemigos, 1 objetos
+F 0x4997 3,1,6,6,6,6,6,1,4,1,8,1,1,1,1,1,1,1,6
+D 0x49D4 0x4A50 pantalla_05_03 Columna 5, fila 3: 1 enemigos, 2 caen, 1 dardos, 1 ascensores, 2 cerrojos, 1 objetos
+F 0x49D4 3,1,6,6,6,6,6,6,6,6,6,1,4,4,1,8,1,7,7,1,4,1,6,1,1,1,3,4,4,1,6
+D 0x4A50 0x4AD8 pantalla_05_04 Columna 5, fila 4: 4 enemigos, 2 caen, 1 dardos, 1 fuegos
+F 0x4A50 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,1,8,8,8,8,1,7,7,1,4,1,1,1,5,1,1
+D 0x4AD8 0x4B38 pantalla_03_04 Columna 3, fila 4: 1 dardos, 1 rayos, 4 fuegos
+F 0x4AD8 3,1,6,6,6,6,6,6,6,1,4,4,4,1,1,1,4,1,1,5,1,5,5,5,5,1,1
+D 0x4B38 0x4B96 pantalla_01_06 Columna 1, fila 6: 2 enemigos, 1 rayos
+F 0x4B38 3,1,6,6,6,6,6,6,1,4,4,4,4,4,4,1,8,8,1,1,1,1,5,1,1,1
+D 0x4B96 0x4BDC pantalla_01_07 Columna 1, fila 7: 1 enemigos, 1 fuegos
+F 0x4B96 3,1,6,6,6,6,1,4,4,4,4,4,1,8,1,1,1,1,1,5,1,1
+D 0x4BDC 0x4C47 pantalla_02_07 Columna 2, fila 7: 2 enemigos, 1 objetos
+F 0x4BDC 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,1,8,8,1,1,1,1,1,1,1,6
+D 0x4C47 0x4C82 pantalla_04_00 Columna 4, fila 0: 1 enemigos, 1 objetos
+F 0x4C47 3,1,6,6,1,4,4,4,4,4,1,8,1,1,1,1,1,1,1,6
+D 0x4C82 0x4D24 pantalla_03_07 Columna 3, fila 7: 2 enemigos, 3 fuegos, 1 objetos
+F 0x4C82 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,4,4,4,4,1,8,8,1,1,1,1,1,5,5,5,1,1,6
+D 0x4D24 0x4DA6 pantalla_03_08 Columna 3, fila 8: 3 enemigos, 1 dardos, 1 fuegos
+F 0x4D24 3,1,6,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,1,8,8,8,1,1,4,1,1,1,5,1,1
+D 0x4DA6 0x4E21 pantalla_02_08 Columna 2, fila 8: 2 enemigos, 2 dardos
+F 0x4DA6 3,1,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,8,1,1,4,4,1,1,1,1,1
+D 0x4E21 0x4EAF pantalla_04_03 Columna 4, fila 3: 2 enemigos, 3 rayos, 1 objetos
+F 0x4E21 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,1,8,8,1,1,1,1,5,5,5,1,1,1,6
+D 0x4EAF 0x4F28 pantalla_04_05 Columna 4, fila 5: 2 enemigos, 2 ascensores
+F 0x4EAF 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,1,8,8,1,1,1,6,6,1,1,1,1
+D 0x4F28 0x4FB1 pantalla_03_05 Columna 3, fila 5: 2 enemigos, 2 caen, 1 ascensores, 3 objetos
+F 0x4F28 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,1,7,7,1,1,6,1,1,1,1,6,6,6
+D 0x4FB1 0x5028 pantalla_03_06 Columna 3, fila 6: 1 enemigos, 3 dardos, 1 objetos
+F 0x4FB1 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,1,1,4,4,4,1,1,1,1,1,6
+D 0x5028 0x50B3 pantalla_01_05 Columna 1, fila 5: 2 enemigos, 1 caen, 1 dardos, 1 rayos, 1 objetos
+F 0x5028 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,1,8,8,1,7,1,4,1,1,5,1,1,1,6
+D 0x50B3 0x5129 pantalla_05_07 Columna 5, fila 7: 3 enemigos, 1 fuegos, 1 objetos
+F 0x50B3 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,1,8,8,8,1,1,1,1,1,5,1,1,6
+D 0x5129 0x51AE pantalla_04_08 Columna 4, fila 8: 2 enemigos, 1 ascensores, 2 fuegos, 3 objetos
+F 0x5129 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,1,1,1,6,1,1,5,5,1,1,6,6,6
+D 0x51AE 0x51E9 pantalla_01_04 Columna 1, fila 4: 1 enemigos, 1 objetos
+F 0x51AE 3,1,6,6,6,6,1,4,4,1,8,1,1,1,1,1,1,1,6
+D 0x51E9 0x524F pantalla_02_06 Columna 2, fila 6: 2 enemigos, 1 rayos
+F 0x51E9 3,1,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,1,8,8,1,1,1,1,5,1,1,1
+D 0x524F 0x52CF pantalla_02_09 Columna 2, fila 9: 3 enemigos, 1 ascensores, 1 rayos, 1 objetos
+F 0x524F 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,8,8,1,1,1,6,1,5,1,1,1,6
+D 0x52CF 0x536D pantalla_02_10 Columna 2, fila 10: 1 enemigos, 1 caen, 2 dardos, 2 ascensores, 2 rayos
+F 0x52CF 3,1,6,6,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,1,8,1,7,1,4,4,1,6,6,1,5,5,1,1,1
+D 0x536D 0x53E3 pantalla_03_10 Columna 3, fila 10: 1 dardos, 1 ascensores, 1 rayos, 3 objetos
+F 0x536D 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,1,1,1,4,1,6,1,5,1,1,1,6,6,6
+D 0x53E3 0x5460 pantalla_02_11 Columna 2, fila 11: 6 objetos
+F 0x53E3 3,1,6,6,6,6,6,6,6,6,6,6,6,6,1,4,1,1,1,1,1,1,1,1,6,6,6,6,6,6
+D 0x5460 0x54C3 pantalla_03_11 Columna 3, fila 11: 4 dardos, 2 ascensores, 1 objetos
+F 0x5460 3,1,6,6,6,6,6,6,1,4,4,4,4,1,1,1,4,4,4,4,1,6,6,1,1,1,1,6
+D 0x54C3 0x5552 pantalla_02_12 Columna 2, fila 12: 1 enemigos, 2 ascensores, 2 rayos, 4 objetos
+F 0x54C3 3,1,6,6,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,1,1,1,6,6,1,5,5,1,1,1,6,6,6,6
+D 0x5552 0x55C8 pantalla_03_12 Columna 3, fila 12: 7 dardos, 1 ascensores, 1 rayos
+F 0x5552 3,1,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,1,1,4,4,4,4,4,4,4,1,6,1,5,1,1,1
+D 0x55C8 0x5629 pantalla_04_10 Columna 4, fila 10: 3 enemigos
+F 0x55C8 3,1,6,6,6,6,6,6,6,6,1,4,4,4,1,8,8,8,1,1,1,1,1,1,1
+D 0x5629 0x569C pantalla_05_10 Columna 5, fila 10: 3 enemigos, 2 dardos, 1 objetos
+F 0x5629 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,8,1,1,4,4,1,1,1,1,1,6
+D 0x569C 0x5740 pantalla_04_11 Columna 4, fila 11: 1 enemigos, 1 caen, 6 dardos, 2 rayos
+F 0x569C 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,8,1,7,1,4,4,4,4,4,4,1,1,5,5,1,1,1
+D 0x5740 0x57A4 pantalla_05_11 Columna 5, fila 11: 1 enemigos, 3 caen, 2 fuegos, 1 objetos
+F 0x5740 3,1,6,6,6,6,6,6,6,1,1,8,1,7,7,7,1,1,1,1,5,5,1,1,6
+D 0x57A4 0x57F1 pantalla_04_12 Columna 4, fila 12: 4 dardos, 2 objetos
+F 0x57A4 3,1,6,6,6,6,1,4,4,4,1,1,1,4,4,4,4,1,1,1,1,1,6,6
+D 0x57F1 0x5832 pantalla_05_12 Columna 5, fila 12: 5 enemigos
+F 0x57F1 3,1,6,6,1,1,8,8,8,8,8,1,1,1,1,1,1,1
+D 0x5832 0x5887 pantalla_06_10 Columna 6, fila 10: 3 enemigos, 1 objetos
+F 0x5832 3,1,6,6,6,6,6,6,6,1,1,8,8,8,1,1,1,1,1,1,1,6
+D 0x5887 0x58F6 pantalla_06_11 Columna 6, fila 11: 2 enemigos, 5 dardos
+F 0x5887 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,8,1,1,4,4,4,4,4,1,1,1,1,1
+D 0x58F6 0x5961 pantalla_06_12 Columna 6, fila 12: 3 enemigos, 2 dardos, 1 objetos
+F 0x58F6 3,1,6,6,6,6,6,6,6,6,1,4,4,1,8,8,8,1,1,4,4,1,1,1,1,1,6
+D 0x5961 0x59DF pantalla_07_10 Columna 7, fila 10: 3 caen, 3 dardos, 5 objetos
+F 0x5961 3,1,6,6,6,6,6,1,4,4,4,4,4,1,1,7,7,7,1,4,4,4,1,1,1,1,1,6,6,6,6,6
+D 0x59DF 0x5A4E pantalla_07_11 Columna 7, fila 11: 2 enemigos, 3 dardos, 1 ascensores
+F 0x59DF 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,1,1,4,4,4,1,6,1,1,1,1
+D 0x5A4E 0x5AB1 pantalla_07_12 Columna 7, fila 12: 4 caen, 3 ascensores, 2 objetos
+F 0x5A4E 3,1,6,6,6,6,1,4,1,1,7,7,7,7,1,1,6,6,6,1,1,1,1,6,6
+D 0x5AB1 0x5B1C pantalla_02_13 Columna 2, fila 13: 1 ascensores, 6 objetos
+F 0x5AB1 3,1,6,6,6,6,6,6,6,6,1,4,1,1,1,1,6,1,1,1,1,6,6,6,6,6,6
+D 0x5B1C 0x5BA9 pantalla_02_14 Columna 2, fila 14: 10 caen, 1 objetos
+F 0x5B1C 3,1,6,6,6,6,6,6,1,4,4,4,4,1,1,7,7,7,7,7,7,7,7,7,7,1,1,1,1,1,1,6
+D 0x5BA9 0x5C3B pantalla_02_15 Columna 2, fila 15: 2 enemigos, 2 caen, 3 rayos, 1 objetos
+F 0x5BA9 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,1,8,8,1,7,7,1,1,1,5,5,5,1,1,1,6
+D 0x5C3B 0x5CAE pantalla_03_13 Columna 3, fila 13: 2 enemigos, 2 dardos, 1 ascensores, 1 objetos
+F 0x5C3B 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,1,8,8,1,1,4,4,1,6,1,1,1,1,6
+D 0x5CAE 0x5D24 pantalla_03_14 Columna 3, fila 14: 2 enemigos, 1 dardos, 1 ascensores, 1 rayos
+F 0x5CAE 3,1,6,6,6,6,6,6,6,6,6,1,4,4,4,4,4,1,8,8,1,1,4,1,6,1,5,1,1,1
+D 0x5D24 0x5D80 pantalla_03_15 Columna 3, fila 15: 3 enemigos, 1 caen
+F 0x5D24 3,1,6,6,6,6,6,6,6,6,1,1,8,8,8,1,7,1,1,1,1,1,1
+D 0x5D80 0x5DED pantalla_04_13 Columna 4, fila 13: 4 caen, 1 dardos, 1 ascensores, 4 objetos
+F 0x5D80 3,1,6,6,6,6,6,1,4,1,1,7,7,7,7,1,4,1,6,1,1,1,1,6,6,6,6
+D 0x5DED 0x5E53 pantalla_04_14 Columna 4, fila 14: 2 enemigos, 1 dardos, 1 rayos
+F 0x5DED 3,1,6,6,6,6,6,6,6,6,1,4,4,4,4,1,8,8,1,1,4,1,1,5,1,1,1
+D 0x5E53 0x5EE6 pantalla_04_15 Columna 4, fila 15: 2 enemigos, 8 caen, 1 ascensores, 1 objetos
+F 0x5E53 3,1,6,6,6,6,6,6,6,1,4,4,1,8,8,1,7,7,7,7,7,7,7,7,1,1,6,1,1,1,1,6
+D 0x5EE6 0x5F68 pantalla_05_13 Columna 5, fila 13: 2 dardos, 1 ascensores, 1 rayos, 5 objetos
+F 0x5EE6 3,1,6,6,6,6,6,6,1,4,4,4,4,4,4,4,4,1,1,1,4,4,1,6,1,5,1,1,1,6,6,6,6,6
+D 0x5F68 0x5FBF pantalla_05_14 Columna 5, fila 14: 1 enemigos, 2 caen, 2 dardos
+F 0x5F68 3,1,6,6,6,6,6,6,1,4,4,1,8,1,7,7,1,4,4,1,1,1,1,1
+D 0x5FBF 0x601C pantalla_05_15 Columna 5, fila 15: 1 enemigos, 3 ascensores, 1 objetos
+F 0x5FBF 3,1,6,6,6,6,6,6,6,6,1,1,8,1,1,1,6,6,6,1,1,1,1,6
+D 0x601C 0x60A4 pantalla_06_13 Columna 6, fila 13: 1 enemigos, 7 caen, 3 dardos
+F 0x601C 3,1,6,6,6,6,6,6,6,1,4,4,4,1,8,1,7,7,7,7,7,7,7,1,4,4,4,1,1,1,1,1
+D 0x60A4 0x6101 pantalla_07_13 Columna 7, fila 13: 4 dardos, 2 objetos
+F 0x60A4 3,1,6,6,6,6,6,6,1,4,4,4,4,1,1,1,4,4,4,4,1,1,1,1,1,6,6
+D 0x6101 0x617C pantalla_06_14 Columna 6, fila 14: 2 enemigos, 1 ascensores, 2 objetos
+F 0x6101 3,1,6,6,6,6,6,6,6,6,6,6,6,6,1,4,1,8,8,1,1,1,6,1,1,1,1,6,6
+D 0x617C 0x61F1 pantalla_07_14 Columna 7, fila 14: 3 dardos, 1 ascensores, 2 rayos, 1 objetos
+F 0x617C 3,1,6,6,6,6,6,6,6,1,4,4,4,4,4,4,4,1,1,1,4,4,4,1,6,1,5,5,1,1,1,6
+D 0x61F1 0x624B pantalla_06_15 Columna 6, fila 15: 1 enemigos, 1 caen, 2 ascensores
+F 0x61F1 3,1,6,6,6,6,6,1,4,4,4,4,4,1,8,1,7,1,1,6,6,1,1,1,1
+D 0x624B 0x629C pantalla_07_15 Columna 7, fila 15: 2 caen, 1 ascensores
+F 0x624B 3,1,6,6,6,6,6,6,6,6,1,1,1,7,7,1,1,6,1,1,1,1
+D 0x629C 0x62F3 pantalla_08_13 Columna 8, fila 13: 2 enemigos, 2 dardos, 1 objetos
+F 0x629C 3,1,6,6,6,6,6,6,1,4,4,1,8,8,1,1,4,4,1,1,1,1,1,6
+D 0x62F3 0x6318 pantalla_09_13 Columna 9, fila 13: 3 ascensores
+F 0x62F3 3,1,6,1,1,1,1,1,6,6,6,1,1,1,1
+D 0x6318 0x6345 pantalla_10_13 Columna 10, fila 13: 1 enemigos, 3 ascensores
+F 0x6318 3,1,6,1,1,8,1,1,1,6,6,6,1,1,1,1
+D 0x6345 0x6374 pantalla_11_13 Columna 11, fila 13: 2 enemigos, 2 ascensores
+F 0x6345 3,1,6,1,1,8,8,1,1,1,6,6,1,1,1,1
+D 0x6374 0x63A7 pantalla_12_13 Columna 12, fila 13: 1 dardos, 3 ascensores
+F 0x6374 3,1,6,6,1,4,1,1,1,4,1,6,6,6,1,1,1,1
+D 0x63A7 0x63E6 pantalla_09_10 Columna 9, fila 10: 5 ascensores
+F 0x63A7 3,1,6,6,1,4,4,1,1,1,1,6,6,6,6,6,1,1,1,1
+D 0x63E6 0x641B pantalla_10_10 Columna 10, fila 10: 1 dardos
+F 0x63E6 3,1,6,6,6,6,1,4,4,4,1,1,1,4,1,1,1,1,1
+D 0x641B 0x6450 pantalla_09_11 Columna 9, fila 11: 2 enemigos
+F 0x641B 3,1,6,6,6,6,1,1,8,8,1,1,1,1,1,1,1
+D 0x6450 0x646F pantalla_10_11 Columna 10, fila 11: nada que se mueva
+F 0x6450 3,1,6,1,4,4,4,1,1,1,1,1,1,1,1
+D 0x646F 0x649A pantalla_09_12 Columna 9, fila 12: 2 ascensores
+F 0x646F 3,1,6,6,6,1,1,1,1,1,6,6,1,1,1,1
+D 0x649A 0x64C1 pantalla_10_12 Columna 10, fila 12: 1 enemigos, 1 ascensores
+F 0x649A 3,1,6,6,1,1,8,1,1,1,6,1,1,1,1
+D 0x64C1 0x64F8 pantalla_11_10 Columna 11, fila 10: 1 enemigos
+F 0x64C1 3,1,6,6,6,6,6,1,4,1,8,1,1,1,1,1,1,1
+D 0x64F8 0x6523 pantalla_12_10 Columna 12, fila 10: 1 objetos
+F 0x64F8 3,1,6,6,6,6,1,1,1,1,1,1,1,1,1,6
+D 0x6523 0x654E pantalla_11_11 Columna 11, fila 11: 3 objetos
+F 0x6523 3,1,6,6,1,1,1,1,1,1,1,1,1,6,6,6
+D 0x654E 0x65B7 pantalla_12_11 Columna 12, fila 11: 4 dardos, 2 rayos
+F 0x654E 3,1,6,6,6,6,6,1,4,4,4,4,4,4,4,4,4,1,1,1,4,4,4,4,1,1,5,5,1,1,1
+D 0x65B7 0x65EF pantalla_11_12 Columna 11, fila 12: 2 ascensores, 1 rayos
+F 0x65B7 3,1,6,6,6,1,4,4,1,1,1,1,6,6,1,5,1,1,1
+D 0x65EF 0x661A pantalla_12_12 Columna 12, fila 12: 2 ascensores. Es la ultima y lleva un 0 en el tamano
+F 0x65EF 3,1,6,6,6,1,1,1,1,1,6,6,1,1,1,1
+D 0x661A 0x6626 relleno_661A Relleno entre las pantallas y los sprites
+B 0x6626 LOS SPRITES. Phantomas, diez dibujos de 16 x 16 (32 bytes, por filas de casillas): andando a la derecha (4), a la izquierda
+B 0x6626 (4) y saltando a un lado y al otro.
+D 0x6626 0x6766 phantomas Los diez dibujos de Phantomas
+F 0x6626 16
+D 0x6766 0x6966 cochecito Enemigo 0x00, el coche del foso: 8 dibujos de 4 x 2 casillas
+F 0x6766 32
+D 0x6966 0x6A66 calavera Enemigo 0x01, la calavera: 8 dibujos de 2 x 2 casillas
+F 0x6966 16
+D 0x6A66 0x6B66 muneco Enemigo 0x02, el muneco azul: 8 dibujos de 2 x 2 casillas
+F 0x6A66 16
+D 0x6B66 0x6C66 ojo Enemigo 0x03, el ojo con parpado: 8 dibujos de 2 x 2 casillas
+F 0x6B66 16
+D 0x6C66 0x6CE6 aranya Enemigo 0x04, la arana: 4 dibujos de 2 x 2 casillas
+F 0x6C66 16
+D 0x6CE6 0x6DA6 murcielago Enemigo 0x05, el murcielago: 4 dibujos de 3 x 2 casillas
+F 0x6CE6 24
+D 0x6DA6 0x6E26 fantasma Enemigo 0x06, el fantasma: 4 dibujos de 2 x 2 casillas
+F 0x6DA6 16
+D 0x6E26 0x6E66 aspa Enemigo 0x07, el aspa: 8 dibujos de 1 x 1 casillas
+F 0x6E26 8
+D 0x6E66 0x6E86 chispas Enemigo 0x08, las chispas: 4 dibujos de 1 x 1 casillas
+F 0x6E66 8
+D 0x6E86 0x6F06 bola Enemigo 0x09, la bola que crece: 4 dibujos de 2 x 2 casillas
+F 0x6E86 16
+D 0x6F06 0x7106 bandera Enemigo 0x0A, la bandera de las torres: 4 dibujos de 4 x 4 casillas
+F 0x6F06 32
+D 0x7106 0x7186 cruz_azul Enemigo 0x0B, la cruz que gira: 4 dibujos de 2 x 2 casillas
+F 0x7106 16
+D 0x7186 0x7206 rueda_solida Enemigo 0x0C, la rueda, que hace de obstaculo: 4 dibujos de 2 x 2 casillas
+F 0x7186 16
+D 0x7206 0x7286 aro Enemigo 0x0D, el aro que se tumba: 4 dibujos de 2 x 2 casillas
+F 0x7206 16
+D 0x7286 0x7306 cepo Enemigo 0x0E, el cepo: 8 dibujos de 2 x 1 casillas
+F 0x7286 16
+D 0x7306 0x7486 espina Enemigo 0x0F, la planta de espinas: 8 dibujos de 2 x 3 casillas
+F 0x7306 16
+D 0x7486 0x7606 culebra Enemigo 0x10, la culebra: 8 dibujos de 3 x 2 casillas
+F 0x7486 24
+D 0x7606 0x76C6 timon Enemigo 0x11, el timon que gira: 4 dibujos de 3 x 2 casillas
+F 0x7606 24
+D 0x76C6 0x7746 rollo Enemigo 0x12, el rollo que gira: 4 dibujos de 2 x 2 casillas
+F 0x76C6 16
+D 0x7746 0x7846 erizo Enemigo 0x13, el erizo, que hace de obstaculo: 8 dibujos de 2 x 2 casillas
+F 0x7746 16
+D 0x7846 0x7946 seta Enemigo 0x14, la seta que salta: 8 dibujos de 2 x 2 casillas
+F 0x7846 16
+D 0x7946 0x7A46 brote Enemigo 0x15, el brote verde: 8 dibujos de 2 x 2 casillas
+F 0x7946 16
+D 0x7A46 0x7B46 cabezon Enemigo 0x16, el cabezon rojo: 8 dibujos de 2 x 2 casillas
+F 0x7A46 16
+D 0x7B46 0x7BC6 caja Enemigo 0x17, la caja que cambia: 4 dibujos de 2 x 2 casillas
+F 0x7B46 16
+D 0x7BC6 0x7BD0 relleno_7BC6 Relleno hasta donde llega la copia (0x3BD0 bytes)
+D 0x7BD0 0x7BF7 relleno_7BD0 Los 39 bytes del fichero que ya no se copian: esta direccion es solo la que les tocaria

@@ -1,0 +1,2944 @@
+# Notas del fichero "juego" (0x8598-0xDB00).
+B 0x8598 EL JUEGO. El BLOAD ,R entra aqui.
+B 0x8598 
+B 0x8598 Phantomas recorre un castillo de 95 pantallas (0x4000, que dejo ahi el fichero "mapa") y tiene que quitarle el sitio al conde
+B 0x8598 Dracula: abrir las seis ventanas y llevar la cruz, el martillo y la estaca al ataud de la torre (0x8F0E).
+B 0x8598 
+B 0x8598 Coordenadas: X va en pasos de 4 pixeles (0 a 60) y la Y es una altura, 0xB0 menos la linea de la pantalla: 0xB0 es arriba del todo.
+B 0x8598 Las pantallas ocupan las 16 filas de arriba (alturas 0xB0 a 0x38).
+B 0x8598 
+B 0x8598 El color de cada dibujo lleva la forma del Spectrum: los tres bits bajos son la tinta (0x8953 los pasa a colores del MSX) y el bit 6,
+B 0x8598 que alli es el brillo, dice si se puede pasar por delante (1) o es un obstaculo (0): lo mira 0x9440.
+B 0x8598 
+B 0x8598 Variables que no estan dentro de este fichero:
+B 0x8598   0x7E00-0x80FF mapa de choques: un byte por casilla de 8 x 8 (0x40 = obstaculo), 32 por fila
+B 0x8598   0x81B0-0x832F direccion en la VRAM de cada una de las 192 lineas de la pantalla (la escribe 0x8608)
+B 0x8598   0xFD9A gancho H.KEYI de la interrupcion   0xFD9C ranura de la RAM de la pagina 1 (la apunto el fichero "mapa")
+L 0x8598 arranque
+C 0x8598 salta por encima de las rutinas: el programa empieza en 0x867A
+B 0x859B Los mandos: junta el teclado y los dos joysticks en A y en 0x85E4. Bit 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 fuego,
+B 0x859B 6 STOP, 7 ESC.
+L 0x859B lee_mandos
+C 0x859E tres mandos: el 0 es el teclado (cursores y espacio)
+C 0x85A0 en C se junta el disparo
+C 0x85A3 el mando es B - 1: 2, 1, 0
+C 0x85A5 GTTRIG: 0xFF si el boton esta pulsado
+C 0x85A9 el disparo, en el bit 4
+C 0x85B0 GTSTCK: direccion de 0 a 8
+C 0x85B5 la primera que no sea 0 manda
+C 0x85B9 ninguna: solo el disparo
+C 0x85BD la direccion, a su combinacion de bits
+C 0x85C0 tabla desde 1 (la direccion 0 no llega aqui)
+C 0x85C5 mas el disparo
+C 0x85C7 fila 7 del teclado: RET SEL BS STOP TAB ESC F5 F4
+C 0x85CE bit 2: ESC
+C 0x85D2 ESC es el bit 7
+C 0x85D4 bit 4: STOP
+C 0x85D8 STOP es el bit 6
+C 0x85DC lo guarda en el operando de 0x85E3
+L 0x85E3 mandos_de_antes
+B 0x85E3 Devolveria lo ultimo leido sin volver a mirar. No la llama nadie en el fichero.
+C 0x85E3 el valor lo escribe 0x85DC
+D 0x85E6 0x85EE direcciones Las ocho direcciones de GTSTCK (1 arriba y, girando a la derecha, hasta 8) en los bits de los mandos
+F 0x85E6 8
+B 0x85EE Borra la pantalla: patrones a cero y todo del color que venga en A.
+L 0x85EE borra_pantalla
+C 0x85F0 guarda el color
+C 0x85F1 apaga la imagen
+C 0x85F4 GRPCGP: los patrones
+C 0x85F7 6144 bytes
+C 0x85FE GRPCOL: los colores
+C 0x8604 el color que venia en A
+B 0x8608 Prepara en 0x81B0 la direccion en la VRAM de cada linea de la pantalla.
+L 0x8608 tabla_de_lineas
+C 0x8608 GRPCGP
+C 0x860F 24 filas de casillas
+C 0x8613 de 8 lineas cada una
+C 0x8615 guarda la direccion
+C 0x8619 la linea siguiente de la misma casilla
+C 0x861D la fila siguiente: 256 bytes mas alla
+B 0x8622 El gancho de la interrupcion (H.KEYI): leer el estado del VDP la da por atendida, y toca avanzar los sonidos.
+L 0x8622 interrupcion
+C 0x8622 RDVDP: quita la peticion
+C 0x8625 los sonidos, un paso
+C 0x8628 y otra vez, por si ha llegado otra mientras
+B 0x862C Escribe la letra A en la fila D y la columna E, y avanza una columna.
+L 0x862C letra
+C 0x862D la columna, por 8 pixeles
+C 0x8637 la siguiente columna
+B 0x8639 Sube a la VRAM los 8 bytes de la letra A. El juego de letras (0xD06C) lo escribe 0x889F cuando quiere otro.
+L 0x8639 sube_letra
+C 0x8639 8 bytes por letra
+C 0x863F el operando se cambia para dibujar la cara de Phantomas en el marcador
+B 0x8649 Escribe el texto de HL en la fila D y la columna E. Acaba en un 0 o en una letra con el bit 7.
+L 0x8649 texto
+C 0x864A sin la marca de final
+C 0x864C un cero: se acabo
+C 0x865B con el bit 7 era la ultima
+L 0x8661 apaga_interrupcion
+B 0x8661 Quita la interrupcion del VDP (bit 5 del registro 1). No la llama nadie.
+C 0x8661 RG1SAV
+C 0x8664 sin el bit 5
+C 0x8669 registro 1
+L 0x8669 escribe_r1
+L 0x8670 enciende_interrupcion
+B 0x8670 Y la contraria, que tampoco llama nadie.
+C 0x8673 con el bit 5
+B 0x867A Empieza el programa.
+L 0x867A empieza
+C 0x867B la pila, justo debajo del programa
+C 0x867E la ranura de la RAM que dejo apuntada el fichero "mapa"
+C 0x8684 ENASLT: RAM en la pagina 1, donde estan las pantallas
+C 0x8687 el sitio de '!' en el juego de letras
+C 0x868A el simbolo del copyright
+C 0x8690 a partir de aqui, '!' es (C)
+B 0x8695 Se vuelve aqui al acabar cada partida y con ESC.
+L 0x8695 presentacion
+C 0x8696 la pila, limpia
+C 0x8699 calla los tres canales
+C 0x869C FORCLR = 15 y BAKCLR = 1: blanco sobre negro
+C 0x86A2 BDRCLR = 1: borde negro
+C 0x86A7 DISSCR
+C 0x86AA INIGRP: SCREEN 2
+C 0x86AD sprites de 16 x 16
+C 0x86B5 CLRSPR
+C 0x86BB los dibujos se pondran tal cual, no invirtiendo (0x895C)
+C 0x86BF el dibujo "PHANTOMAS II"
+C 0x86C2 amarillo
+C 0x86C4 altura 0xB0, columna 0x10
+C 0x86CA fila 8, columna 7: las lineas de la presentacion
+C 0x86CD "(C) DINAMIC 1987"
+C 0x86D6 "POR EMILIO SALGUEIRO"
+C 0x86DF "CONTROL   TECLAS  CURSOR"
+C 0x86E8 "O CON JOYSTICK"
+C 0x86F1 "IZQUIERDA"
+C 0x86FA "DERECHA"
+C 0x8703 "SALTO LARGO   ARRIBA"
+C 0x870C "SALTO CORTO   ABAJO"
+C 0x8715 "FUEGO   ESPACIO/FUEGO"
+C 0x871E "ABANDONO   ESCAPE"
+C 0x8727 "PAUSA   STOP"
+C 0x8730 "DISPARE PARA JUGAR"
+C 0x8736 estas dos cargas no sirven: detras hay tres nop donde Vampire, la edicion inglesa, tiene otro call a 0x8649
+C 0x873F ENASCR
+C 0x8742 pone el gancho de la interrupcion
+C 0x8749 quita la que hubiera pendiente
+C 0x874C un jp delante de la direccion
+C 0x8752 espera el disparo
+C 0x8755 y a jugar
+B 0x8758 Espera a que pulsen y suelten el disparo.
+L 0x8758 espera_disparo
+C 0x875F sonido 0
+C 0x8763 y a que lo suelten
+D 0x876B 0x8773 copyright El simbolo (C): 0x8687 lo copia en el sitio de '!' del juego de letras
+F 0x876B 8
+D 0x8773 0x8858 textos_presentacion Los textos de la presentacion, cada uno acabado en 0
+D 0x8858 0x8864 resto_textos "R", un 0, "     STOP" y otro 0: restos de otra version de los textos. No los usa ninguna instruccion
+B 0x8864 El marco de abajo: el marcador, dibujado con 40 piezas.
+L 0x8864 pinta_marcador
+C 0x8864 colores: A trae la tinta y el papel
+C 0x8867 la lista de piezas: X, altura y numero
+C 0x886B 40 piezas
+C 0x8871 la X viene en pixeles; aqui van de 4 en 4
+C 0x8877 la altura, corrida 0x50
+C 0x8884 una palabra por pieza, contando desde 1
+C 0x8891 amarillo
+C 0x889B guarda el juego de letras
+C 0x889F y pone uno que hace caer el ' ' en 0x6626: el primer dibujo de Phantomas
+C 0x88A5 fila 19, columna 3
+C 0x88A8 las dos letras de arriba: la cabeza
+C 0x88B1 las dos de abajo
+C 0x88B7 vuelve a las letras de verdad
+C 0x88BB doce trozos de la barra de la fuerza
+C 0x88C2 el trozo
+C 0x88D0 debajo de la cara
+C 0x88D3 "00": las vidas
+C 0x88DC " FUERZA"
+C 0x88E2 fila 3 del teclado: J I H G F E D C
+C 0x88E7 se queda con H, E y D
+C 0x88E9 0 si estan pulsadas las tres: el truco de 0x9D88
+D 0x88ED 0x88EE truco 0 si al empezar la partida estaban pulsadas H, E y D: entonces el disparo en mitad del juego abre el elector de pantalla
+D 0x88EE 0x88FF textos_marcador Los textos del marcador: la cara (cuatro letras), "00" y " FUERZA"
+D 0x88FF 0x890F piezas_marcador Las ocho piezas del marco del marcador
+F 0x88FF w8
+B 0x890F Pasa A (0 a 255) a tres cifras en 0x892C.
+L 0x890F a_decimal
+C 0x8912 una menos que '0'
+C 0x8916 guarda lo que queda
+C 0x8917 una centena mas
+C 0x8918 hasta pasarse
+C 0x891D guarda lo que queda
+C 0x891E una decena mas
+C 0x8923 las centenas
+C 0x8925 las decenas
+C 0x8928 y las unidades
+D 0x892C 0x892F cifras Las tres cifras que deja 0x890F
+B 0x892F Escribe las tres cifras de 0x892C; 0x893B, solo la ultima.
+L 0x892F escribe_numero
+C 0x892F centenas
+C 0x8935 decenas
+L 0x893B escribe_unidad
+B 0x8941 El color del dibujo: de la tinta del Spectrum (bits 0 a 2 de A) al color del MSX, en el operando de 0x89A7.
+L 0x8941 color_de_la_tinta
+C 0x894F cambia el color con el que pinta 0x898B
+D 0x8953 0x895B tintas Las ocho tintas: 0 negro, 1 verde, 2 rojo, 3 magenta, 4 verde oscuro, 5 cian, 6 amarillo, 7 blanco, siempre sobre negro
+F 0x8953 8
+D 0x895B 0x895C por_xor 0: los dibujos tapan lo que haya. Otra cosa: se pintan invirtiendo, y pintarlos otra vez los borra
+B 0x895C Dibuja en la pantalla. HL = dibujo (ancho y alto en casillas y 8 bytes por casilla), D = altura, E = X, A = color y paso.
+L 0x895C dibuja
+C 0x895C apunta en el mapa de choques si se puede pasar
+C 0x8962 tapando o invirtiendo
+C 0x8965 la rutina que tapa
+C 0x896B la que invierte
+C 0x896E la escribe en el call de 0x897F
+C 0x8972 ancho, por 8 bytes de casilla
+C 0x8978 alto
+C 0x897C IX = la direccion en la VRAM de esa altura
+C 0x897F aqui se llama a 0x898B o a 0x89B0
+C 0x8984 una fila de casillas mas abajo
+B 0x898B Una fila de casillas, tapando lo que hubiera.
+L 0x898B fila_tapando
+C 0x898F X por 4 pixeles
+C 0x8994 donde empieza la linea en la VRAM
+C 0x899F los patrones
+C 0x89A3 los colores estan 0x2000 mas alla
+C 0x89A7 el color lo escribe 0x894F
+C 0x89AE el dibujo sigue por la fila siguiente
+B 0x89B0 Una fila de casillas, invirtiendo lo que hubiera.
+L 0x89B0 fila_invirtiendo
+C 0x89B1 bytes entre 8: casillas
+C 0x89B8 X por 4 pixeles
+C 0x89BE las 8 lineas de la casilla
+C 0x89C3 la linea, de la tabla
+C 0x89CC lo que hay en la pantalla
+C 0x89D1 invierte los puntos del dibujo
+C 0x89D5 el color de esa linea
+C 0x89DD el siguiente byte del dibujo
+C 0x89DE y la linea siguiente
+C 0x89E8 la casilla de al lado
+B 0x89F0 IX = el sitio de la tabla de lineas (0x81B0) que toca a la altura D. Devuelve D = 0.
+L 0x89F0 linea_de_altura
+C 0x89F1 la altura se cuenta desde abajo
+C 0x89FC dos bytes por linea
+D 0x8A02 0x8A94 dibujos_fijos Los 73 dibujos sueltos de las pantallas (la segunda lista de cada una)
+F 0x8A02 w8
+D 0x8A94 0x8AC8 dibujos_objetos Los 26 dibujos de los objetos
+F 0x8A94 w8
+D 0x8AC8 0x8ADC dibujos_que_caen Los 10 dibujos de lo que cae del techo
+F 0x8AC8 w5
+D 0x8ADC 0x8B3C enemigos_dibujo Los 24 tipos de enemigo: su primer dibujo (en 0x6766-0x7BC5), la forma (0x96B3) y el color
+F 0x8ADC w1,2
+D 0x8B3C 0x8B54 enemigos_vuelta Al dar la vuelta, lo que cambia el numero de dibujo: 4 si hay otros cuatro mirando al otro lado
+F 0x8B3C 8
+D 0x8B54 0x8C54 pantallas_que_hay El plano de 16 x 16: 0x5C donde no hay pantalla. Lo mira 0x9DE4 al salir por arriba y en el truco
+F 0x8B54 16
+B 0x8C54 Los cerrojos de las ventanas y, detras, los objetos.
+L 0x8C54 cerrojos_y_objetos
+B 0x8C5B Los cerrojos de la pantalla: tocar uno lo apaga, y al apagar el ultimo se abre la ventana.
+L 0x8C5B cerrojos
+C 0x8C5B la lista de la pantalla
+C 0x8C60 no hay
+C 0x8C61 cuantos son
+C 0x8C67 la primera vez solo se pintan
+C 0x8C6B los que quedan por apagar
+C 0x8C6E ninguno: la ventana ya esta abierta
+L 0x8C72 cerrojo
+C 0x8C72 copia: encendido, X, altura y tipo
+C 0x8C7E solo los encendidos se tocan
+L 0x8C82 cerrojo_siguiente
+C 0x8C8D cambia de color en cada vuelta
+C 0x8C91 los colores 0x40 a 0x47: se puede pasar por delante
+C 0x8C96 pinta el encendido
+C 0x8C9B D y E = el tamano del dibujo
+C 0x8CA1 lo toca Phantomas?
+C 0x8CAA tocado: blanco
+C 0x8CAF sonido 2
+C 0x8CB4 apagado
+C 0x8CB8 y su otro dibujo
+C 0x8CBB vuelve al principio de la ficha para guardarla
+C 0x8CCC uno menos
+C 0x8CCE era el ultimo: se abre la ventana
+B 0x8CD3 La primera vez: la ventana, abierta o cerrada, y los cerrojos como esten.
+L 0x8CD3 cerrojos_al_entrar
+C 0x8CDB 0 cerrada, 1 abierta
+C 0x8CDD quedan cerrojos por apagar?
+C 0x8CE2 la ventana
+C 0x8CF2 amarillo
+C 0x8CFA encendido o apagado
+B 0x8D08 Pinta el cerrojo de 0x8D93: cada tipo tiene dos dibujos, el apagado y el encendido.
+L 0x8D08 pinta_cerrojo
+C 0x8D08 X y altura
+C 0x8D0D el tipo: 0 en la pared izquierda, 1 en el techo, 2 en la pared derecha
+B 0x8D15 Pinta la ventana (A = 0 cerrada, 1 abierta) invirtiendo.
+L 0x8D15 pinta_ventana
+C 0x8D1A X y altura de la ventana
+C 0x8D1E 0xAE, un numero cualquiera: distinto de 0, invierte
+B 0x8D2C Se abre la ventana: parpadea siete veces y se queda abierta.
+L 0x8D2C abre_ventana
+C 0x8D2C una ventana mas: hacen falta las seis
+C 0x8D30 blanco
+C 0x8D35 siete parpadeos
+C 0x8D37 borra la cerrada
+C 0x8D3C y pinta la abierta
+C 0x8D41 sonido 10
+C 0x8D49 al reves
+C 0x8D58 al acabar, cerrada fuera
+C 0x8D5C y abierta dentro
+L 0x8D62 espera_ventana
+C 0x8D62 en total, unas 19 x 256 vueltas
+B 0x8D6B Pinta el dibujo A de la tabla 0x8D83 en D, E, y devuelve IX = el dibujo, DE = el sitio.
+L 0x8D6B pinta_de_la_tabla
+C 0x8D77 el color
+D 0x8D83 0x8D93 dibujos_cerrojos La ventana cerrada y abierta, y los tres cerrojos, apagado y encendido
+F 0x8D83 w2
+D 0x8D93 0x8D97 cerrojo_ficha El cerrojo que se mira: encendido, X, altura y tipo
+F 0x8D93 4
+D 0x8D97 0x8D98 cerrojo_color El color con el que se pinta
+D 0x8D98 0x8D99 cerrojos_quedan Los que quedan por mirar en esta vuelta
+D 0x8D99 0x8D9E libre_8D99 Cinco bytes a cero que no usa ninguna instruccion
+D 0x8D9E 0x8D9F lleva_rueda 1 si lleva la rueda (la clase 0x14)
+D 0x8D9F 0x8DA8 bolsillos Los tres huecos del marcador: la clase del objeto (0 = libre) y su dibujo
+F 0x8D9F 3
+D 0x8DA8 0x8DAA libre_8DA8 Dos bytes a cero que no usa ninguna instruccion
+B 0x8DAA Los objetos. Primero, el caso aparte de la pantalla (12,10): con la rueda en el bolsillo, la moto arranca.
+L 0x8DAA objetos
+C 0x8DAA X e Y de la pantalla, juntas
+C 0x8DAD columna 12, fila 10
+C 0x8DB9 sin la rueda no hay moto
+C 0x8DBC se gasta
+C 0x8DBE busca en que hueco esta
+C 0x8DC0 tres bytes por hueco
+C 0x8DC3 la clase de la rueda
+C 0x8DD0 libre
+C 0x8DD3 su dibujo, para borrarlo del marcador
+C 0x8DDA lo borra
+C 0x8DDD a pedalear
+B 0x8DE0 Todos los objetos de la pantalla.
+L 0x8DE0 objetos_todos
+C 0x8DE5 no hay
+C 0x8DEA la primera vez se pintan (0x9076)
+L 0x8DF0 objeto
+C 0x8DF2 copia la ficha: X, altura, dibujo, clase, estado y color
+C 0x8DFD 1: sigue ahi
+C 0x8E01 ya no esta: una espera para que la partida no corra mas
+L 0x8E09 objeto_guarda
+C 0x8E0A guarda la ficha
+L 0x8E17 objeto_esta
+C 0x8E17 lo borra (o lo pinta, invirtiendo)
+C 0x8E1D el color siguiente
+C 0x8E26 el ataud no se pinta invirtiendo: con una vez vale
+C 0x8E28 lo pinta con el color nuevo
+C 0x8E2B el tamano del dibujo
+C 0x8E31 lo toca Phantomas?
+C 0x8E3E clases de 0 a 0x14
+C 0x8E43 cada clase, su rutina
+D 0x8E50 0x8E7A que_pasa_al_tocarlo Las 21 rutinas de los objetos, por su clase
+F 0x8E50 w7
+B 0x8E7A Comida (clase 0): 0x50 puntos de fuerza. Con nueve vidas no se puede comer.
+L 0x8E7A come
+C 0x8E7D nueve vidas: se queda donde esta
+C 0x8E81 sonido 6
+C 0x8E86 lo borra
+C 0x8E8C la fuerza que habia
+C 0x8E8F 80 mas
+C 0x8E91 la barra llega a 88
+C 0x8E95 lo que sobra empieza otra barra
+C 0x8E9A y una vida mas
+L 0x8EA1 objeto_fuera
+C 0x8EA1 estado 0: ya no esta
+B 0x8EA8 Las cosas que se guardan: llaves, rueda, cruz, martillo y estaca.
+L 0x8EA8 guarda
+C 0x8EA8 busca un hueco
+C 0x8EB0 sin hueco libre no se coge
+C 0x8EB7 lo borra de la pantalla
+C 0x8EBD la rueda se apunta en 0x8D9E
+C 0x8EC4 la cruz
+C 0x8EC7 clase 0x13
+C 0x8ECB el martillo
+C 0x8ECC clase 0x0C
+C 0x8ED0 la estaca
+C 0x8ED1 clase 0x0D
+C 0x8ED3 las llaves no tienen apunte aparte
+L 0x8ED5 guarda_apunta
+B 0x8ED9 Las siete cerraduras: cada una pide su llave y abre su muro. H = la clase que pide, L = el muro.
+L 0x8ED9 cerradura_1
+C 0x8ED9 pide la clase 1 y abre el muro 1
+L 0x8EDC cerradura
+C 0x8EDC si la lleva, abre el muro
+C 0x8EE8 no la lleva
+C 0x8EEB borra la cerradura
+L 0x8EF0 cerradura_2
+C 0x8EF0 la clase 2, el muro 2
+L 0x8EF5 cerradura_3
+C 0x8EF5 la clase 3, el muro 3
+L 0x8EFA cerradura_4
+C 0x8EFA la clase 4, el muro 4
+L 0x8EFF cerradura_5
+C 0x8EFF la clase 9, el muro 5
+L 0x8F04 cerradura_6
+C 0x8F04 la clase 0x0F, el muro 6
+L 0x8F09 cerradura_7
+C 0x8F09 la clase 0x11, el muro 7
+B 0x8F0E El ataud de Dracula: solo se abre con la cruz, el martillo, la estaca y las seis ventanas (1 + 1 + 1 + 6 = 9).
+L 0x8F0E ataud
+C 0x8F12 suma los cuatro contadores
+C 0x8F18 falta algo: no pasa nada
+C 0x8F1D la cruz, a cero. Es el unico sitio donde se borran estos tres
+C 0x8F27 el combate
+D 0x8F2A 0x8F2B lleva_cruz 1 si ha cogido la cruz (clase 0x13). Al empezar otra partida no se borra
+D 0x8F2B 0x8F2C lleva_martillo 1 si ha cogido el martillo (clase 0x0C). Al empezar otra partida no se borra
+D 0x8F2C 0x8F2D lleva_estaca 1 si ha cogido la estaca (clase 0x0D). Al empezar otra partida no se borra
+D 0x8F2D 0x8F2E ventanas Las ventanas abiertas (0 a 6)
+B 0x8F2E Veneno (clase 0x0E): quita un punto de fuerza en cada vuelta mientras se toque, y no se gasta.
+L 0x8F2E veneno
+C 0x8F34 un punto menos
+C 0x8F35 se ha quedado sin fuerza
+L 0x8F41 veneno_vida
+C 0x8F41 otra barra entera
+C 0x8F49 a cambio de una vida
+C 0x8F4A no quedaban: se acabo la partida
+D 0x8F53 0x8F54 fuerza_de_antes La fuerza que habia; 0x8E8C y 0x8F31 la escriben y nadie la lee
+D 0x8F54 0x8F55 pedal_cuenta Cambia entre 0 y 1: la marca de la moto baja cada dos vueltas
+B 0x8F55 Pone al dia las vidas y la marca de la fuerza.
+L 0x8F55 pinta_fuerza
+C 0x8F5B el cero de la barra esta en X = 0x48 y la altura es 0x10
+B 0x8F64 HL = el dibujo A de la tabla de objetos.
+L 0x8F64 dibujo_objeto
+B 0x8F70 Pinta el objeto de 0x90B3 invirtiendo (salvo el ataud, clase 0x0B). IX = el dibujo, HL = el sitio.
+L 0x8F70 pinta_objeto
+C 0x8F71 el dibujo
+C 0x8F7C el ataud tapa
+C 0x8F80 los demas invierten
+C 0x8F85 el color
+B 0x8F95 Busca un hueco libre en el marcador y mete el objeto. 0x90BB = 1 si cabe.
+L 0x8F95 mete_en_bolsillo
+C 0x8F96 de momento, no cabe
+C 0x8F99 B = numero de hueco
+C 0x8F9E el primero
+C 0x8FA6 el segundo
+C 0x8FAB el tercero
+C 0x8FAC los tres llenos
+L 0x8FAD mete_aqui
+C 0x8FB2 la clase
+C 0x8FB7 y la direccion del dibujo
+B 0x8FC7 Pinta (o borra) en el hueco B del marcador el dibujo 0x90B9.
+L 0x8FC7 pinta_bolsillo
+C 0x8FCC baja por la tabla hasta el hueco
+C 0x8FD4 invirtiendo: vale para pintar y para borrar
+C 0x8FD9 blanco
+D 0x8FE3 0x8FE5 bolsillos_sitio0 El hueco 0 no existe
+D 0x8FE5 0x8FEB bolsillos_sitio X y altura de los tres huecos del marcador
+F 0x8FE5 2
+B 0x8FEB Gasta la llave de clase H y, si la llevaba, abre el muro L.
+L 0x8FEB gasta_llave
+C 0x8FEB guarda la clase y el muro
+C 0x8FF2 la busca en los tres huecos
+C 0x9006 no la lleva
+L 0x9007 gasta_esta
+C 0x9007 la llevaba
+C 0x900C hueco libre
+C 0x9012 su dibujo
+C 0x9016 lo borra del marcador
+C 0x9019 el muro, desde 0
+B 0x901D Abre el muro A: cuatro pasadas sobre sus casillas, y cada una pinta otro dibujo y las deja libres.
+L 0x901D abre_muro
+C 0x901D cuatro bytes por muro
+C 0x9025 columna
+C 0x9028 fila
+C 0x902A ancho
+C 0x902C y alto, en casillas
+C 0x902D el primero de cuatro dibujos de 16 x 16
+C 0x9030 cuatro pasadas
+L 0x9032 muro_pasada
+L 0x9036 muro_fila
+L 0x9038 muro_casilla
+C 0x903B columna por 2: X en pasos de 4 pixeles
+C 0x903D fila por 8
+C 0x9042 la altura
+C 0x9046 blanco, y se puede pasar
+C 0x9048 le cambia el tamano al dibujo: 1 x 1. Solo se ve su primera casilla
+C 0x9052 la casilla de al lado
+C 0x9059 la fila de abajo
+C 0x905D una espera
+C 0x9065 sonido 5
+C 0x906C el dibujo siguiente
+B 0x9076 Al entrar en la pantalla: pinta los objetos que queden, y los muros que ya se abrieron.
+L 0x9076 objetos_al_entrar
+C 0x9084 0: ya se cogio
+C 0x9087 sigue ahi
+D 0x908F 0x9096 clases_cerradura Las clases que son cerraduras, en el orden de sus muros
+F 0x908F 7
+B 0x9096 El objeto ya no esta: si era una cerradura, el muro hay que volver a abrirlo.
+L 0x9096 muro_ya_abierto
+C 0x9099 B = 7 clases, C cuenta desde -1
+C 0x90A0 es esta?
+C 0x90A6 no era una cerradura
+L 0x90A8 muro_ya
+C 0x90A9 enciende la imagen: se ve otra vez como se abre
+C 0x90AE abre el muro C
+D 0x90B3 0x90B9 objeto_ficha El objeto que se mira: X, altura, dibujo, clase, estado y color
+F 0x90B3 6
+D 0x90B9 0x90BB objeto_dibujo Direccion del dibujo que se pinta o se borra en el marcador
+F 0x90B9 w1
+D 0x90BB 0x90BC ha_podido 1 si cabia en el marcador, o si llevaba la llave
+D 0x90BC 0x90BD libre_90BC Un byte que no usa ninguna instruccion
+D 0x90BD 0x90BF muro_y_clase El muro que se abre y la clase de su llave
+F 0x90BD 2
+D 0x90BF 0x90DB muros Los siete muros: columna, fila, ancho y alto en casillas
+F 0x90BF 4
+D 0x90DB 0x90E3 libre_90DB Ocho bytes sin sentido que quedan detras de los siete muros; ninguna instruccion los usa
+F 0x90DB 8
+B 0x90E3 La moto, en la pantalla (12,10): hay que pulsar derecha e izquierda alternando para subir la marca de 0x40 a 0x58. Si baja a 0, se
+B 0x90E3 acaba la partida; si llega, Phantomas sale volando.
+L 0x90E3 moto
+C 0x90E3 monta los sprites
+C 0x90E6 Phantomas, fuera de la vista (altura 0xE6)
+C 0x90F5 la marca empieza en 0x40
+C 0x9103 empieza la derecha
+L 0x9107 moto_vuelta
+C 0x9107 a que lado toca
+C 0x910D toca izquierda (bit 2)
+C 0x9112 pulsada: sube
+L 0x9114 moto_baja
+C 0x911A una vuelta si y otra no
+C 0x9128 la marca baja
+C 0x912E a cero
+C 0x9131 se acabo la partida
+L 0x9134 moto_toca_izquierda
+C 0x9137 la derecha (bit 3), a la vez, no vale
+L 0x913C moto_sube
+C 0x913C la proxima, el otro lado
+C 0x9145 la marca sube
+C 0x9149 88 es el tope: a volar
+L 0x9150 moto_toca_derecha
+C 0x9150 toca la derecha (bit 3)
+C 0x9157 y la izquierda (bit 2), a la vez, no vale
+L 0x9162 moto_espera
+C 0x9162 6000 vueltas de espera
+C 0x916A el ruido del motor
+C 0x9172 la marca
+C 0x9175 el dibujo siguiente, de cuatro
+B 0x9184 Mueve la marca de la moto por la barra de la fuerza.
+L 0x9184 moto_marca
+C 0x9184 la de antes
+B 0x9196 Pinta la moto: cuatro dibujos de 0x52 bytes.
+L 0x9196 pinta_moto
+C 0x9196 un dibujo antes del primero
+C 0x91A4 altura 0x50, X = 2
+C 0x91A7 amarillo, y no se puede pasar
+D 0x91AD 0x91AE moto_dibujo Cual de los cuatro dibujos de la moto toca
+D 0x91AE 0x91AF moto_marca_antes La marca que esta pintada
+D 0x91AF 0x91B0 moto_marca_ahora La marca
+D 0x91B0 0x91B1 moto_lado 0: toca la derecha; 1: toca la izquierda
+B 0x91B1 Phantomas sale volando: ocho tramos de 0x9207.
+L 0x91B1 vuelo
+C 0x91B1 la fuerza, a tope
+C 0x91B4 empieza en X = 12, altura 0x50
+C 0x91BA forma 2, blanco
+C 0x91CC el dibujo 8: saltando a la derecha
+C 0x91D8 ocho tramos
+L 0x91DD vuelo_tramo
+C 0x91DE lo que sube en cada paso
+C 0x91E0 y cuantos pasos
+L 0x91E3 vuelo_paso
+C 0x91E4 un paso a la derecha
+C 0x91E8 y lo que toque hacia arriba o hacia abajo
+C 0x91F1 espera
+C 0x9200 aqui volvera si pierde una vida
+D 0x9207 0x9217 vuelo_tramos Los ocho tramos del vuelo: cuanto sube por paso y cuantos pasos (42 en total)
+F 0x9207 2
+B 0x9217 Borra el mapa de choques: todo libre.
+L 0x9217 borra_choques
+C 0x921D 24 filas de 32
+B 0x9224 Empieza una partida: todo como al principio.
+L 0x9224 partida_nueva
+C 0x922B vacia la rueda y los tres huecos: diez bytes. La cruz, el martillo y la estaca (0x8F2A) se quedan como estaban
+C 0x9234 no salta
+C 0x9237 mira a la derecha
+C 0x923A ninguna ventana abierta
+C 0x923D columna 0
+C 0x9240 cero vidas de reserva
+C 0x9243 fila 8
+C 0x9248 X = 4, altura 0x58
+C 0x924F la fuerza, a tope: 0x58
+B 0x9252 Repasa las 95 pantallas y devuelve cada cosa a su sitio.
+C 0x9255 95 pantallas
+L 0x9257 repasa_pantalla
+C 0x925B el tamano
+C 0x925F la primera lista: 6 bytes por tira
+C 0x9267 la segunda: 4 por dibujo
+C 0x926D la tercera: 8 por enemigo
+C 0x9274 la cuarta: lo que cae
+L 0x927B repasa_cae
+C 0x927B en el techo
+C 0x9282 la altura del principio
+L 0x928C repasa_dardos
+C 0x928C dardos, 4 bytes
+C 0x9292 ascensores, 6 bytes: estos no se devuelven a su sitio
+C 0x929B rayos y fuegos: dos listas de 5 bytes
+L 0x929D repasa_reloj
+C 0x92A6 los cerrojos
+C 0x92AC los que quedan son todos otra vez
+L 0x92AF repasa_cerrojo
+C 0x92B0 encendido
+L 0x92B8 repasa_objetos
+L 0x92BE repasa_objeto
+C 0x92C2 otra vez ahi
+L 0x92C7 repasa_siguiente
+C 0x92CA la pantalla siguiente
+B 0x92CF Entra en la pantalla de 0x9506 y 0x9507: la busca desde la primera.
+L 0x92CF entra_en_pantalla
+L 0x92D3 busca_pantalla
+C 0x92D6 la columna
+C 0x92DE la fila
+L 0x92E3 busca_siguiente
+C 0x92E3 el tamano lleva a la siguiente. Si la pantalla no existe, esto no acaba nunca
+L 0x92EC pantalla_encontrada
+B 0x92F8 Pasa a otra pantalla.
+L 0x92F8 cambia_de_pantalla
+B 0x92FE Borra las 16 filas de arriba y el mapa de choques.
+L 0x92FE borra_juego
+C 0x9304 4096 bytes: 16 filas
+C 0x930E blanco sobre negro
+B 0x9316 Monta la pantalla: pinta el fondo y apunta donde empieza cada una de sus listas.
+L 0x9316 monta_pantalla
+C 0x9317 las tiras
+C 0x931A 6 bytes por tira
+C 0x9326 los dibujos sueltos
+C 0x9332 los enemigos
+C 0x933C lo que cae
+C 0x9347 los dardos
+C 0x9350 los ascensores
+C 0x935B los rayos
+C 0x9365 los fuegos
+C 0x936F los cerrojos
+C 0x9374 si no hay, un solo byte; si hay, 4 mas 4 por cerrojo
+C 0x937D los objetos
+B 0x9383 Las tiras: un dibujo repetido en fila, cambiando de uno a otro de su grupo.
+L 0x9383 tiras
+L 0x9387 tira
+C 0x9388 empieza por el primero del grupo
+C 0x938C copia: X, altura, grupo, direccion, veces y color
+B 0x939E Pinta un trozo de la tira y pasa al siguiente.
+L 0x939E tira_trozo
+C 0x93A2 suma los tamanos de los grupos anteriores
+L 0x93A7 tira_suma
+C 0x93AC cuantos dibujos tiene este
+C 0x93AF la tabla de los dibujos
+L 0x93B2 tira_grupo
+C 0x93B9 el siguiente del grupo
+C 0x93C0 pasado el ultimo, el primero
+L 0x93C8 tira_dibujo
+L 0x93C9 tira_avanza
+C 0x93CF la direccion del dibujo
+C 0x93D3 el ancho y el alto
+C 0x93D8 donde
+C 0x93DC el color
+C 0x93E6 hacia donde sigue
+C 0x93E9 0: a la derecha
+C 0x93EC 1: hacia abajo
+C 0x93F0 2: en diagonal, hacia arriba y a la izquierda
+C 0x93F4 3: en diagonal, hacia arriba y a la derecha
+L 0x93F8 tira_derecha
+C 0x93F9 el ancho, en pasos de 4 pixeles
+L 0x93FE tira_abajo
+C 0x93FF el alto, por 8
+C 0x9402 hacia abajo
+L 0x9406 tira_sube_izquierda
+L 0x9408 tira_sube
+L 0x940C tira_altura
+L 0x940E tira_guarda
+C 0x9414 una menos
+B 0x941C Los dibujos sueltos: X, altura, numero y color.
+L 0x941C sueltos
+L 0x941F suelto
+C 0x942B la tabla de los dibujos fijos
+C 0x9435 el color
+B 0x9440 Apunta en el mapa de choques un rectangulo del tamano del dibujo HL. El bit 6 de A dice si se puede pasar.
+L 0x9440 apunta_choques
+C 0x944A ancho y alto
+C 0x944F el bit 6 (el brillo del Spectrum), al reves: 0x40 = obstaculo
+C 0x9453 32 casillas por fila
+L 0x9456 apunta_fila
+L 0x9458 apunta_casilla
+B 0x9466 HL = la casilla del mapa de choques que toca a la altura D y la X E.
+L 0x9466 casilla
+C 0x9466 de altura a linea
+C 0x9468 linea / 8 por 8
+C 0x946E por 4: 32 por fila
+C 0x9470 0x7E00
+C 0x9472 X entre 2: la columna
+D 0x9476 0x9478 lista_cerrojos Donde empieza, en la pantalla de ahora, la lista de cerrojos
+F 0x9476 w1
+D 0x9478 0x947A lista_objetos La de objetos
+F 0x9478 w1
+D 0x947A 0x947C lista_ascensores La de ascensores
+F 0x947A w1
+D 0x947C 0x947E lista_fuegos La de fuegos
+F 0x947C w1
+D 0x947E 0x9480 lista_rayos La de rayos
+F 0x947E w1
+D 0x9480 0x9482 lista_dardos La de dardos
+F 0x9480 w1
+D 0x9482 0x9484 libre_9482 Una palabra que no usa ninguna instruccion
+D 0x9484 0x9486 lista_caen La de lo que cae del techo
+F 0x9484 w1
+D 0x9486 0x9488 lista_enemigos La de enemigos
+F 0x9486 w1
+D 0x9488 0x948A libre_9488 Dos bytes sin uso
+D 0x948A 0x948B mira Hacia donde mira Phantomas: 0 derecha, 1 izquierda
+D 0x948B 0x948D libre_948B Dos bytes sin uso
+D 0x948D 0x948E paso El paso de andar, 0 a 3
+D 0x948E 0x9491 libre_948E Tres bytes sin uso
+D 0x9491 0x9492 fuerza La fuerza, 0 a 0x58
+D 0x9492 0x9493 vidas Las vidas de reserva; el marcador escribe solo la ultima cifra
+D 0x9493 0x9494 libre_9493 Un byte sin uso
+D 0x9494 0x949A tira_ficha La tira que se pinta: X, altura, grupo, direccion, veces y color
+F 0x9494 6
+D 0x949A 0x949C libre_949A Dos bytes sin uso
+D 0x949C 0x949D tira_cual Que dibujo del grupo toca, desde 1
+D 0x949D 0x94A3 libre_949D Seis bytes sin uso
+D 0x94A3 0x94F5 dibujos_tiras Los dibujos de las tiras, grupo tras grupo
+F 0x94A3 w5
+D 0x94F5 0x9505 tamanos_grupos Cuantos dibujos tiene cada grupo; el primer 0 es para empezar a sumar
+F 0x94F5 16
+D 0x9505 0x9506 libre_9505 Un byte sin uso
+D 0x9506 0x9508 pantalla_actual La pantalla: columna y fila del plano
+F 0x9506 2
+D 0x9508 0x9509 cuantos_enemigos Los enemigos de la pantalla
+D 0x9509 0x950B fichas_dardos Donde empiezan las fichas de los dardos
+F 0x9509 w1
+D 0x950B 0x960B fichas Las fichas de lo que se mueve, 16 bytes cada una: X, altura, dibujo (2), estado, forma, color, tipo (o altura de disparo), velocidad, cuadro, eje, limites (2), bytes por cuadro y sitio en 0x961B. En la cinta hay restos que 0x99DF borra
+F 0x950B 16
+D 0x960B 0x961B ficha_phantomas La ficha de Phantomas, igual que las otras
+F 0x960B 16
+D 0x961B 0x969B copia_sprites La copia de la tabla de sprites: linea, X, patron y color de los 32. En la cinta hay restos que 0x99CC borra
+F 0x961B 16
+B 0x969B Pinta el sprite de la ficha IY: sube sus dibujos y sus atributos a la VRAM. Hay ocho formas, y en todas los sprites del VDP son de
+B 0x969B 16 x 16: los dibujos van por filas de casillas y hay que repartirlos en cuartos.
+L 0x969B pinta_sprite
+C 0x969B su sitio en la copia de la tabla de sprites
+C 0x96A2 IX = la copia
+C 0x96A4 la forma
+C 0x96A9 la rutina de cada forma
+D 0x96B3 0x96C3 formas Las ocho rutinas de 0x969B: 1x1, 2x1, 2x2, 2x3, 3x2, 4x2, 4x4 y 1x2 casillas
+F 0x96B3 w8
+B 0x96C3 Pasa X y altura a la copia de la tabla de sprites.
+L 0x96C3 sprite_sitio
+C 0x96C3 linea = 0xB0 - altura
+C 0x96CE X por 4
+B 0x96D4 DE = los patrones del sprite en la VRAM, HL = el dibujo.
+L 0x96D4 sprite_patron
+C 0x96D4 PATBAS: la tabla de patrones de sprites
+C 0x96D8 numero de patron, por 8
+B 0x96E9 Forma 0: una casilla.
+L 0x96E9 forma_0
+C 0x96EF la esquina de arriba a la izquierda
+C 0x96FD y los otros tres cuartos, vacios
+B 0x9706 Forma 1: dos casillas a lo ancho.
+L 0x9706 forma_1
+C 0x970C arriba a la izquierda
+C 0x971F abajo a la izquierda, vacio
+C 0x972B arriba a la derecha
+C 0x9733 abajo a la derecha, vacio
+B 0x973A Forma 7: dos casillas a lo alto.
+L 0x973A forma_7
+C 0x9740 la columna de la izquierda, entera
+C 0x974D la de la derecha, vacia
+B 0x9752 El final comun: el color y la entrada de la tabla de sprites.
+L 0x9752 sprite_atributos
+C 0x9752 el color
+C 0x9758 ATRBAS: la tabla de sprites
+C 0x9763 linea, X, patron y color
+B 0x976D Forma 2: 16 x 16. Es la de Phantomas y casi todos los enemigos.
+L 0x976D forma_2
+C 0x9773 arriba a la izquierda
+C 0x9782 dos casillas mas alla en el dibujo: abajo a la izquierda
+C 0x9794 una atras: arriba a la derecha
+C 0x97A7 abajo a la derecha
+B 0x97B3 Forma 4: 24 x 16, en dos sprites.
+L 0x97B3 forma_4
+C 0x97B9 primer sprite, arriba a la izquierda
+C 0x97C8 tres casillas por fila: abajo a la izquierda
+C 0x97DA arriba en medio
+C 0x97ED abajo en medio
+C 0x97FF segundo sprite, arriba a la izquierda
+C 0x9812 y abajo
+C 0x9822 su mitad derecha, vacia
+C 0x9829 el mismo color en los dos
+C 0x9832 a la misma altura
+C 0x9838 y 16 pixeles a la derecha
+C 0x984E dos entradas de la tabla
+B 0x9855 Forma 5: 32 x 16, en dos sprites.
+L 0x9855 forma_5
+C 0x985B cuatro columnas de dos casillas
+L 0x985D forma_5_columna
+C 0x985E la de arriba
+C 0x986D cuatro casillas por fila: la de abajo
+C 0x987F y a la columna de al lado
+C 0x9886 el mismo color
+C 0x988F a la misma altura
+C 0x9895 y 16 pixeles a la derecha
+C 0x98AB dos entradas
+B 0x98B2 Forma 6: 32 x 32, en cuatro sprites: la bandera.
+L 0x98B2 forma_6
+C 0x98B8 dos mitades, arriba y abajo
+L 0x98BA forma_6_mitad
+C 0x98BC cuatro columnas
+L 0x98BE forma_6_columna
+C 0x98BF la casilla de arriba
+C 0x98CE la de abajo
+C 0x98E0 la columna de al lado
+C 0x98E8 la mitad de abajo empieza ocho casillas despues
+C 0x98EF el mismo color en los cuatro
+C 0x98FE los dos de arriba
+C 0x9904 y los dos de abajo, 16 lineas despues
+C 0x990C los de la izquierda
+C 0x9912 y los de la derecha
+C 0x9928 cuatro entradas
+B 0x992F Forma 3: 16 x 24, en dos sprites, uno debajo del otro.
+L 0x992F forma_3
+C 0x9935 primer sprite, arriba a la izquierda
+C 0x9944 debajo
+C 0x9956 arriba a la derecha
+C 0x9969 debajo
+C 0x997B segundo sprite, arriba a la izquierda
+C 0x9987 su mitad de abajo, vacia
+C 0x9992 arriba a la derecha
+C 0x999C y su mitad de abajo, vacia
+C 0x99A0 el mismo color
+C 0x99A9 16 lineas mas abajo
+C 0x99B1 en la misma X
+C 0x99C5 dos entradas
+B 0x99CC Deja la tabla de sprites y las fichas como recien estrenadas, y prepara la de Phantomas.
+L 0x99CC limpia_fichas
+C 0x99CF 32 sprites
+C 0x99D2 linea 200: fuera de la pantalla
+C 0x99DB cuatro patrones por sprite de 16 x 16
+C 0x99DF 272 bytes: todas las fichas, la de Phantomas tambien
+C 0x99ED Phantomas, donde entro en la pantalla
+C 0x99F3 forma 2, blanco
+C 0x99F9 estado
+C 0x99FE el primer sprite es el suyo
+C 0x9A04 hacia donde mira
+C 0x9A08 y por que paso va
+C 0x9A0D los de la izquierda son del 4 al 7
+B 0x9A13 Monta los sprites de la pantalla: Phantomas, los enemigos, los dardos y los ascensores.
+L 0x9A13 monta_sprites
+C 0x9A1D el siguiente sprite libre
+C 0x9A23 las fichas
+C 0x9A27 los enemigos: ocho bytes cada uno
+C 0x9A2A cuantos
+L 0x9A34 monta_enemigo
+C 0x9A34 el tipo
+C 0x9A38 la velocidad
+C 0x9A3D el eje: 0 de lado, distinto de 0 arriba y abajo
+C 0x9A42 X
+C 0x9A47 altura
+C 0x9A4C un limite del recorrido
+C 0x9A51 y el otro
+C 0x9A56 bytes de cada dibujo
+C 0x9A5E dibujo, forma y color
+C 0x9A66 la ficha siguiente
+L 0x9A6D monta_dardos
+C 0x9A6D aqui empiezan los dardos
+C 0x9A71 cuatro bytes cada uno
+L 0x9A7C monta_dardo
+C 0x9A7D hacia donde va: 0 a la derecha, 1 hacia abajo, 2 a la izquierda
+C 0x9A82 X
+C 0x9A87 altura
+C 0x9A8C la que se compara con la de Phantomas para disparar
+C 0x9A8F donde desaparece
+C 0x9A98 el dibujo del que va a la derecha
+C 0x9A9B forma 1, blanco
+C 0x9A9E dos pasos por vuelta
+C 0x9AA0 y de donde sale
+C 0x9AA6 a la izquierda
+C 0x9AAF hacia abajo
+C 0x9AB4 forma 7: dos casillas a lo alto
+L 0x9AB9 monta_dardo_ficha
+C 0x9ACB su sprite
+C 0x9AD4 el siguiente
+C 0x9ADC la ficha siguiente
+L 0x9AE5 monta_ascensores
+C 0x9AE5 aqui empiezan los ascensores
+C 0x9AE9 seis bytes cada uno
+L 0x9AF4 monta_ascensor
+C 0x9AF6 el eje: 0 de lado, 1 arriba y abajo
+C 0x9AFA los de arriba y abajo van al doble de velocidad
+L 0x9B00 monta_ascensor_ficha
+C 0x9B0D los dos extremos del recorrido
+C 0x9B18 amarillo claro
+C 0x9B1D forma 2
+C 0x9B22 su sprite
+C 0x9B32 todos con el mismo dibujo
+B 0x9B49 El sprite que sigue es la marca de la fuerza: una casilla.
+L 0x9B49 monta_marca
+C 0x9B49 su sitio en la copia
+C 0x9B4D el numero de patron
+C 0x9B5A la casilla
+C 0x9B65 y el resto, vacio
+D 0x9B71 0x9B73 fichas_ascensores Donde empiezan las fichas de los ascensores
+F 0x9B71 w1
+D 0x9B73 0x9B74 cuantos_ascensores Los ascensores de la pantalla
+D 0x9B74 0x9B76 sprite_libre El siguiente sitio de la copia de los sprites; al acabar, el de la marca de la fuerza
+F 0x9B74 w1
+B 0x9B76 Rellena el dibujo, la forma y el color de un enemigo, y le da sus sprites.
+L 0x9B76 monta_tipo
+C 0x9B82 el color
+C 0x9B88 la forma
+C 0x9B8E un sprite
+C 0x9B91 las formas 3, 4 y 5 gastan dos
+C 0x9B95 dos
+C 0x9B97 y la 6
+C 0x9B9B cuatro
+C 0x9BA1 estado
+B 0x9BA6 El truco: escribe la columna y la fila de la pantalla elegida debajo del juego.
+L 0x9BA6 escribe_pantalla
+C 0x9BA6 la columna
+C 0x9BAC fila 16, columna 0
+C 0x9BB2 la fila
+C 0x9BB8 fila 16, columna 4
+B 0x9BBF Entra en la pantalla ya pintada: primera pasada de cada cosa, sprites, y a jugar.
+L 0x9BBF empieza_pantalla
+C 0x9BBF aqui volvera si le mata lo que cae
+C 0x9BC5 a 1; esta variable no la lee nadie
+C 0x9BCA primera pasada: solo pintar
+C 0x9BCF cerrojos, ventana y objetos
+C 0x9BD2 rayos
+C 0x9BD5 fuegos
+C 0x9BD8 desde ahora, de verdad
+C 0x9BDF la marca de la fuerza
+C 0x9BE2 lo que cae, en el techo
+B 0x9BE5 Cuanto espera en cada vuelta: 0x32 menos lo que haya que mover, para que todas las pantallas vayan parecido.
+C 0x9BE5 cada enemigo cuenta 4
+C 0x9BEB cada ascensor, 4
+C 0x9BF3 cada dardo, 1
+C 0x9BF7 cada objeto, 4
+C 0x9C00 cada fuego, 4
+C 0x9C08 0x32 menos la suma
+C 0x9C0D como poco, 2
+L 0x9C0F ajusta_espera
+C 0x9C0F lo escribe en la espera de 0x9C15
+C 0x9C12 ENASCR
+B 0x9C15 EL BUCLE DEL JUEGO. Una vuelta: esperar, mover todo lo demas y mover a Phantomas.
+L 0x9C15 vuelta
+C 0x9C15 el byte alto lo pone 0x9C0F
+L 0x9C18 vuelta_espera
+C 0x9C1D enemigos
+C 0x9C20 lo que cae
+C 0x9C23 dardos
+C 0x9C26 ascensores
+C 0x9C29 rayos
+C 0x9C2C fuegos
+C 0x9C2F cerrojos y objetos
+C 0x9C32 en mitad de un salto?
+C 0x9C3A mira debajo de los pies
+C 0x9C41 0: hay suelo
+C 0x9C47 en el aire: cae
+C 0x9C4B la altura
+C 0x9C50 0x40 es el borde: a la pantalla de abajo
+C 0x9C53 cuatro pixeles por vuelta
+C 0x9C58 el tono baja con el
+C 0x9C5D sonido 8
+B 0x9C68 Pausa (STOP): hasta que pulsen y suelten el disparo.
+L 0x9C68 pausa
+C 0x9C69 65536 vueltas, para que de tiempo a soltar STOP
+B 0x9C76 Empieza un salto de B pasos de subida (y otros tantos de bajada).
+L 0x9C76 salta
+C 0x9C77 los pasos que quedan
+C 0x9C7A y los que son, para la bajada
+C 0x9C7D saltando
+C 0x9C82 subiendo
+B 0x9C89 En el suelo: mira los mandos.
+L 0x9C89 en_el_suelo
+C 0x9C8C ESC: a la presentacion
+C 0x9C91 STOP: pausa
+C 0x9C96 el disparo solo sirve con el truco
+L 0x9C9B anda
+C 0x9C9B B = mira a la derecha, C = el borde derecho
+C 0x9C9E D = primer dibujo, E = un paso
+C 0x9CA1 derecha
+C 0x9CA5 B = mira a la izquierda, C = el borde izquierdo
+C 0x9CA8 dibujos 4 a 7, un paso atras
+C 0x9CAB izquierda
+C 0x9CB0 abajo: el salto corto, 5 pasos
+C 0x9CB7 arriba: el salto largo, 10 pasos
+L 0x9CC1 anda_hacia
+C 0x9CC2 hacia donde mira
+C 0x9CC5 y hacia donde hay que buscar pared
+C 0x9CC8 si ademas salta, el salto va en esa direccion
+C 0x9CDA en el borde de la pantalla?
+C 0x9CDE a 0 mientras busca pared; no la lee nadie
+C 0x9CE2 hay pared?
+C 0x9CEE la hay: no se mueve
+C 0x9CFA un paso
+C 0x9D01 el dibujo siguiente, de cuatro
+C 0x9D0E sonido 1: el paso
+B 0x9D16 Sale por un lado: pasa a la pantalla de al lado, en el borde contrario.
+L 0x9D16 sale_por_un_lado
+C 0x9D18 C = 0x3C era el borde derecho
+L 0x9D1C sale_derecha_pop
+L 0x9D1D sale_derecha
+C 0x9D1D entra por X = 0
+C 0x9D1E una columna mas
+L 0x9D22 sale_izquierda_pop
+L 0x9D23 sale_izquierda
+C 0x9D23 entra por X = 60
+C 0x9D25 una columna menos
+L 0x9D27 cambia_columna
+B 0x9D33 Sale por arriba, si hay pantalla; si no, se queda pegado al borde.
+L 0x9D33 sale_por_arriba
+C 0x9D36 la fila de encima existe?
+C 0x9D3A no: se queda en lo alto
+C 0x9D3F entra por abajo
+C 0x9D41 una fila menos
+B 0x9D45 Sale por abajo.
+L 0x9D45 sale_por_abajo
+C 0x9D45 entra por arriba
+C 0x9D47 una fila mas. Aqui no se mira si existe
+L 0x9D49 cambia_fila
+B 0x9D53 Antes de irse guarda donde quedan los ascensores.
+L 0x9D53 deja_pantalla
+C 0x9D59 sin ascensores
+C 0x9D61 sus fichas
+C 0x9D65 y su lista
+L 0x9D69 guarda_ascensor
+C 0x9D6B la velocidad
+C 0x9D6E el bit 0 de C es el eje
+C 0x9D72 los verticales la llevaban al doble
+C 0x9D75 guarda la X, tambien en los verticales: la altura no se guarda
+C 0x9D7F la lista: seis bytes por ascensor
+B 0x9D88 El truco: con el disparo se elige pantalla, si al empezar la partida se pulsaban H, E y D (0x88ED).
+L 0x9D88 dispara
+C 0x9D89 0 con el truco
+C 0x9D8D sin truco, el disparo no hace nada
+L 0x9D93 elige_salta
+C 0x9D94 solo si la pantalla existe
+L 0x9D99 elige_suelta
+C 0x9D99 espera a que lo suelten
+L 0x9DA0 elige
+C 0x9DA3 STOP: directo al combate final
+C 0x9DA8 la pantalla elegida
+C 0x9DAB el disparo, a ella
+C 0x9DAF derecha
+C 0x9DB6 izquierda
+C 0x9DBE arriba
+C 0x9DC4 abajo
+L 0x9DCA elige_mueve
+C 0x9DCB de 0 a 15, dando la vuelta
+C 0x9DD7 la escribe debajo
+C 0x9DDA espera
+B 0x9DE4 Z si en el plano 0x8B54 no hay pantalla en la columna de ahora y la fila A.
+L 0x9DE4 hay_pantalla
+C 0x9DE4 16 por fila
+C 0x9DF5 0x5C: no la hay
+B 0x9DF8 Pone a Phantomas el dibujo A: 32 bytes cada uno, desde 0x6626.
+L 0x9DF8 dibujo_phantomas
+B 0x9E08 Hay pared delante? Mira cuatro alturas, de 5 en 5 pixeles. 0xA5A7 = 1 si la hay.
+L 0x9E08 mira_pared
+C 0x9E08 B = 4 alturas, C = 0
+C 0x9E11 hacia donde
+C 0x9E14 la izquierda: un paso menos
+C 0x9E1A la derecha: X + 4
+C 0x9E21 la casilla
+C 0x9E24 el bit 6: obstaculo
+C 0x9E2A 5 pixeles mas abajo
+C 0x9E2F libre
+L 0x9E34 pared_si
+B 0x9E3B Hay sitio encima o debajo? 0xA5A7 = 1 si esta libre. 0xA5A3 dice donde: 1 arriba, 0 abajo.
+L 0x9E3B mira_vertical
+C 0x9E43 arriba o abajo
+C 0x9E46 4 por encima de la cabeza
+C 0x9E4C 16 por debajo: los pies
+L 0x9E4E mira_vertical_alto
+C 0x9E56 la primera casilla
+C 0x9E59 la segunda
+C 0x9E5D con la X impar pisa tres
+C 0x9E68 libre
+B 0x9E6E Una vuelta de salto.
+L 0x9E6E saltando
+C 0x9E74 mira a la izquierda?
+C 0x9E7B el borde derecho
+C 0x9E82 el borde izquierdo
+L 0x9E86 salto_sube_o_baja
+C 0x9E89 subiendo mira arriba; bajando, abajo
+C 0x9E94 1 si puede moverse en vertical
+C 0x9E9B y de lado?
+C 0x9EA3 sin pared, avanza
+C 0x9EAD subiendo o bajando
+C 0x9EB0 4 pixeles menos: baja
+C 0x9EB6 4 mas: sube
+L 0x9EB8 salto_altura
+C 0x9EBB arriba del todo
+C 0x9EC0 abajo del todo
+L 0x9EC6 salto_pone_altura
+L 0x9EC9 salto_dibujo
+C 0x9EC9 los dibujos 8 y 9: en el aire
+C 0x9ED2 el tono sigue a la altura
+C 0x9ED7 en los sonidos 7 y 8
+C 0x9EDD el 7 subiendo, el 8 bajando
+C 0x9EE8 ha chocado en vertical?
+C 0x9EEE bajando: ha llegado al suelo
+L 0x9EF6 salto_cuenta
+C 0x9EF6 un paso menos
+C 0x9EFD vuelve a poner la cuenta para la bajada
+B 0x9F04 En el aire se avanza siempre hacia donde mira, sin pulsar nada; lo unico que lo para es pulsar hacia el otro lado.
+L 0x9F04 salto_avanza
+C 0x9F0A mirando a la izquierda: un paso atras, y lo para la derecha (bit 3)
+C 0x9F11 mirando a la derecha: un paso adelante, y lo para la izquierda (bit 2)
+L 0x9F14 salto_avanza_lado
+B 0x9F21 Se acabaron los pasos: de subir pasa a bajar, y de bajar, al suelo.
+L 0x9F21 salto_cambia
+L 0x9F2D salto_acaba
+C 0x9F2D ya no salta
+C 0x9F35 el primer dibujo de su lado
+B 0x9F46 Los enemigos: moverlos y mirar si tocan a Phantomas.
+L 0x9F46 mueve_enemigos
+L 0x9F4F enemigo
+C 0x9F50 se mueve
+C 0x9F53 le toca?
+C 0x9F56 y le quita fuerza
+B 0x9F63 Mira si la ficha IY toca a Phantomas, con el tamano de su forma.
+L 0x9F63 toca_ficha
+D 0x9F7A 0x9F8A tamano_formas Ancho y alto en casillas de cada forma
+F 0x9F7A 2
+B 0x9F8A Un paso de un enemigo.
+L 0x9F8A mueve_enemigo
+C 0x9F8A la bandera
+C 0x9F8F los demas, siempre
+C 0x9F91 la bandera, una vuelta de cada tres
+D 0x9F9D 0x9F9F tamano_2x2 Un "dibujo" de 2 x 2 casillas, solo para 0x9440
+L 0x9F9F bandera_toca
+L 0x9FA3 enemigo_solido
+C 0x9FA3 el erizo (tipo 0x13)
+C 0x9FA8 y la rueda (tipo 0x0C) son obstaculos
+L 0x9FAE enemigo_libera
+C 0x9FB4 deja libres las casillas donde estaba
+L 0x9FBC enemigo_paso
+C 0x9FBC la velocidad
+C 0x9FC5 de lado o arriba y abajo
+C 0x9FCC arriba y abajo
+C 0x9FCE un limite
+C 0x9FD3 y el otro
+L 0x9FDB enemigo_de_lado
+C 0x9FDD el limite de la derecha
+C 0x9FE2 y el de la izquierda
+L 0x9FEA enemigo_da_la_vuelta
+C 0x9FEA la velocidad, al reves
+C 0x9FF6 y los dibujos del otro lado, si los tiene
+L 0xA002 enemigo_guarda
+C 0xA00B el lado se queda
+C 0xA012 y el cuadro avanza, de 0 a 3
+C 0xA018 la direccion del dibujo
+C 0xA022 erizo o rueda
+L 0xA02C enemigo_ocupa
+C 0xA032 vuelve a ocupar sus casillas
+B 0xA03A El dibujo que toca: el primero del tipo mas cuadro por tamano. IX = la entrada de la tabla de tipos.
+L 0xA03A dibujo_enemigo
+C 0xA03D cuatro bytes por tipo
+C 0xA052 0 quiere decir 256
+L 0xA05A dibujo_enemigo_suma
+B 0xA067 Los dardos.
+L 0xA067 mueve_dardos
+L 0xA070 dardo
+C 0xA071 hacia abajo o de lado?
+C 0xA079 3: volando
+C 0xA081 la altura de los pies de Phantomas
+C 0xA08A si esta dentro de los 16 pixeles de encima, dispara
+L 0xA091 dardo_dispara
+C 0xA091 lo saca a la vista
+C 0xA097 volando
+C 0xA09E sonido 3
+L 0xA0A3 dardo_toca
+C 0xA0A6 le quita fuerza
+B 0xA0B3 Mira si toca el dardo IY: su tamano esta en los dos bytes de delante del dibujo.
+L 0xA0B3 toca_dardo
+L 0xA0C7 dardo_del_techo
+C 0xA0CE dispara si Phantomas esta justo debajo
+C 0xA0D9 con cinco columnas de margen
+L 0xA0E0 dardo_vuela
+C 0xA0E3 avanza
+C 0xA0E9 ha llegado al otro lado?
+L 0xA0F1 dardo_sigue
+L 0xA0F3 dardo_llega
+C 0xA0F3 vuelve a su sitio
+L 0xA0F9 dardo_espera
+C 0xA0F9 a esperar
+C 0xA0FD altura 0xE8: fuera de la vista
+L 0xA106 dardo_baja
+L 0xA119 dardo_llega_abajo
+B 0xA121 Lo que cae del techo, al entrar: solo pintarlo.
+L 0xA121 pinta_lo_que_cae
+C 0xA124 no hay
+L 0xA129 pinta_uno_que_cae
+C 0xA12A copia la ficha: estado, X, altura, dibujo, principio, final y color
+B 0xA141 HL = el dibujo de lo que cae.
+L 0xA141 dibujo_que_cae
+B 0xA150 Lo que cae: espera a que pase por debajo, cae hasta su sitio y, si le da, cuesta una vida.
+L 0xA150 mueve_lo_que_cae
+L 0xA158 uno_que_cae
+C 0xA169 0: esperando
+C 0xA16F 1: cayendo. 2: ya ha caido
+L 0xA172 guarda_lo_que_cae
+L 0xA180 cae_espera
+C 0xA180 la X de Phantomas mas 4
+C 0xA185 aun no ha llegado
+C 0xA18A el ancho del dibujo
+C 0xA190 o ya ha pasado
+C 0xA197 debajo: empieza a caer
+L 0xA19D cayendo
+C 0xA19D el tono baja con el
+C 0xA1A5 sonido 9
+C 0xA1AC lo borra
+C 0xA1B4 cuatro pixeles mas abajo
+C 0xA1BC ha llegado?
+C 0xA1C1 se queda ahi
+L 0xA1C5 cayendo_pinta
+C 0xA1CF el tamano
+C 0xA1D3 y el sitio
+C 0xA1D6 le da?
+B 0xA1E5 Le ha dado: una vida, y vuelta a donde entro en la pantalla. La fuerza no cambia.
+L 0xA1E5 aplastado
+C 0xA1E5 el ruido y el temblor
+C 0xA1E8 una vida menos
+C 0xA1EC no quedaban
+C 0xA1EF el marcador
+C 0xA1F6 donde entro
+C 0xA1FC sin saltar
+B 0xA204 Pinta lo que cae, invirtiendo.
+L 0xA204 pinta_que_cae
+D 0xA219 0xA220 cae_ficha Lo que cae y se mira ahora: estado (0 espera, 1 cae, 2 abajo), X, altura, dibujo, altura del principio, la del final y color
+F 0xA219 7
+B 0xA220 Los ascensores: se mueven entre sus dos extremos y llevan a Phantomas encima.
+L 0xA220 mueve_ascensores
+L 0xA22A ascensor
+C 0xA22B deja libres sus casillas
+C 0xA230 de lado o arriba y abajo
+C 0xA237 va encima?
+C 0xA23D subiendo?
+L 0xA245 ascensor_baja
+C 0xA245 mira debajo de los pies
+C 0xA24F hay suelo: no baja mas
+L 0xA252 ascensor_lleva
+C 0xA252 Phantomas se mueve con el
+L 0xA266 ascensor_avanza
+L 0xA272 ascensor_extremo
+C 0xA272 en un extremo
+C 0xA277 o en el otro
+L 0xA27C ascensor_da_la_vuelta
+L 0xA284 ascensor_pinta
+C 0xA287 y ocupa sus casillas: se puede pisar
+B 0xA295 Subiendo con Phantomas encima: si arriba no hay sitio, se da la vuelta.
+L 0xA295 ascensor_sube
+C 0xA295 mira encima de la cabeza
+C 0xA2A5 hacia abajo
+L 0xA2AC ascensor_de_lado
+C 0xA2AC va encima?
+C 0xA2B2 hacia donde va, para buscar pared
+C 0xA2C2 con pared no lo lleva: el ascensor sigue sin el
+C 0xA2C6 la velocidad
+C 0xA2D1 en el borde derecho
+C 0xA2D3 cambia de pantalla
+L 0xA2D8 ascensor_borde_izquierdo
+L 0xA2DC ascensor_lleva_de_lado
+L 0xA2EB ascensor_avanza_de_lado
+B 0xA2F7 A = 1 si Phantomas esta de pie sobre el ascensor IY.
+L 0xA2F7 va_encima
+C 0xA2F7 16 pixeles por encima, justos
+C 0xA303 y no se sale por los lados
+C 0xA307 X + 3 a la izquierda
+C 0xA313 X + 4 a la derecha
+L 0xA31D no_va_encima
+B 0xA31F Apunta el ascensor en el mapa de choques: A = 0x46 lo deja libre, 6 lo ocupa.
+L 0xA31F ascensor_choques
+B 0xA330 Los rayos: 0x20 vueltas encendidos y 0x30 apagados.
+L 0xA330 mueve_rayos
+C 0xA333 no hay
+L 0xA337 rayo
+C 0xA339 copia: tipo, reloj, X, altura y hasta donde
+C 0xA344 la primera vez no toca
+C 0xA34C ahora se enciende
+C 0xA351 a cero, se apaga
+C 0xA35C apagado: solo cuenta
+C 0xA35F sonido 4
+C 0xA364 hasta donde llega
+C 0xA36E 0 tumbado, 1 de pie
+C 0xA374 de pie: el alto, en casillas
+L 0xA37F rayo_tumbado
+C 0xA37F tumbado: el ancho
+L 0xA382 rayo_toca
+C 0xA385 quita fuerza en cada vuelta
+L 0xA388 rayo_guarda
+L 0xA392 rayo_siguiente
+B 0xA399 La primera vez: si estaba encendido, lo pinta.
+L 0xA399 rayo_al_entrar
+C 0xA39F con el reloj a 0, a empezar
+L 0xA3A6 rayo_al_entrar_2
+C 0xA3A8 apagado
+L 0xA3AA rayo_se_enciende
+L 0xA3AE rayo_pinta
+C 0xA3AE de pie o tumbado
+L 0xA3BC rayo_se_apaga
+C 0xA3BC 0x50 vueltas hasta la siguiente
+B 0xA3C3 Pinta el rayo tumbado, casilla a casilla, invirtiendo.
+L 0xA3C3 rayo_pinta_tumbado
+L 0xA3CC rayo_trozo_tumbado
+C 0xA3CF el trozo tumbado
+C 0xA3D6 8 pixeles mas alla
+B 0xA3E3 Pinta el rayo de pie.
+L 0xA3E3 rayo_pinta_de_pie
+L 0xA3EC rayo_trozo_de_pie
+C 0xA3EF el trozo de pie
+C 0xA3F6 8 lineas mas abajo
+D 0xA405 0xA40A rayo_ficha El rayo que se mira: tipo (0 tumbado, 1 de pie), reloj, X, altura y hasta donde
+F 0xA405 5
+B 0xA40A Los fuegos: cuatro dibujos mientras arden, 0x30 vueltas, y 0x20 apagados.
+L 0xA40A mueve_fuegos
+C 0xA40D no hay
+L 0xA411 fuego
+C 0xA413 copia: reloj, tipo, dibujo, X y altura
+C 0xA41E la primera vez
+C 0xA425 ahora se enciende
+C 0xA429 y ahora se apaga
+C 0xA42C ardiendo
+C 0xA430 apagado: cuenta
+C 0xA434 y espera lo que tardaria en pintarlo
+C 0xA437 el grande tarda mas
+C 0xA43D el pequeno
+L 0xA440 fuego_espera
+L 0xA445 fuego_guarda
+L 0xA44F fuego_siguiente
+L 0xA455 fuego_al_entrar
+C 0xA45B a empezar
+L 0xA462 fuego_al_entrar_2
+C 0xA464 apagado
+L 0xA466 fuego_se_enciende
+L 0xA469 fuego_se_apaga
+C 0xA469 0x50 vueltas
+L 0xA46B fuego_pinta
+L 0xA473 fuego_arde
+C 0xA477 borra el dibujo de ahora
+C 0xA47A el siguiente, de cuatro
+C 0xA487 y lo pinta
+C 0xA48A el tamano: 1 x 1 o 2 x 2
+C 0xA493 el grande
+C 0xA499 toca a Phantomas?
+C 0xA49C le quita fuerza
+B 0xA4A2 Pinta el fuego invirtiendo: 0 el pequeno (la llama de las velas), 1 el grande.
+L 0xA4A2 pinta_fuego
+C 0xA4A2 un dibujo antes del primero
+C 0xA4AE un dibujo antes del primero de los grandes
+L 0xA4B4 pinta_fuego_cual
+L 0xA4B9 pinta_fuego_suma
+C 0xA4C5 rojo
+D 0xA4CF 0xA4D4 fuego_ficha El fuego que se mira: reloj, tipo, dibujo, X y altura
+F 0xA4CF 5
+B 0xA4D4 Toca a Phantomas lo que esta en X = L, altura H, de E x D casillas? 0xA5A7 = 1 si lo toca.
+L 0xA4D4 toca_a_phantomas
+C 0xA4D8 la X de Phantomas mas 3
+C 0xA4DD esta a su derecha
+C 0xA4E2 el ancho, en pasos de 4 pixeles
+C 0xA4E5 esta a su izquierda
+C 0xA4E7 los pies de Phantomas
+C 0xA4ED esta por debajo
+C 0xA4EE la cabeza
+C 0xA4F1 el alto, por 8
+C 0xA4F8 esta por encima
+C 0xA4FA lo toca
+B 0xA500 Si le ha tocado algo, un punto de fuerza menos. En el foso de la entrada, la partida entera.
+L 0xA500 quita_fuerza
+C 0xA505 no le toca nada
+C 0xA506 las columnas 0 y 1
+C 0xA50D de la fila 9
+C 0xA512 el foso: se acabo la partida
+L 0xA514 quita_un_punto
+C 0xA514 cinco golpes de altavoz
+C 0xA51F un punto menos
+C 0xA526 le queda
+C 0xA529 una vida menos
+C 0xA52D no quedaban
+C 0xA533 la barra llena
+L 0xA538 quita_fuerza_pinta
+B 0xA53B Se acabo la partida: a la presentacion, sin mas.
+L 0xA53B fin_de_partida
+C 0xA53E el temblor
+B 0xA544 El ruido largo de perder una vida: Phantomas tiembla cuatro pixeles arriba y abajo.
+L 0xA544 tiembla
+C 0xA547 16 veces
+L 0xA549 tiembla_barrido
+C 0xA54A de 80 a 1: el tono sube
+L 0xA54C tiembla_paso
+C 0xA550 dos golpes de altavoz
+C 0xA55C cambia el bit 2 de la altura
+B 0xA56B Las vidas, debajo de la cara de Phantomas.
+L 0xA56B pinta_vidas
+C 0xA571 fila 21, columna 4
+B 0xA578 La marca de la fuerza: un sprite que corre por la barra.
+L 0xA578 pinta_marca
+C 0xA57B X = 0x48 mas la fuerza, altura 0x10
+L 0xA580 pinta_marca_en
+C 0xA580 el ultimo sprite de la pantalla
+C 0xA584 la linea
+C 0xA58D blanco
+C 0xA591 ATRBAS
+D 0xA59E 0xA5A2 primera_pasada 1 al entrar en una pantalla: las rutinas pintan y no miran choques. Los otros tres bytes no los usa nadie
+D 0xA5A2 0xA5A3 salto 1 si esta saltando
+D 0xA5A3 0xA5A4 donde_mirar Para 0x9E3B: 1 encima, 0 debajo
+D 0xA5A4 0xA5A5 salto_baja 0 sube, 1 baja
+D 0xA5A5 0xA5A6 salto_pasos Los pasos que quedan
+D 0xA5A6 0xA5A7 salto_total Los que son: 5 o 10
+D 0xA5A7 0xA5A8 resultado Lo que contestan las rutinas de choques
+D 0xA5A8 0xA5AA sin_lector_A5A8 Lo escribe el juego (0x9BC7, 0x9CDE, 0x9CE8) y no lo lee ninguna instruccion
+D 0xA5AA 0xA5AC donde_entro X y altura al entrar en la pantalla
+F 0xA5AA 2
+D 0xA5AC 0xA5AD bandera_cuenta La bandera se mueve una vuelta de cada tres
+D 0xA5AD 0xA5AE cuantos_dardos Los dardos de la pantalla
+D 0xA5AE 0xA5B0 lado_pared Para 0x9E08: 1 mira a la izquierda. El segundo byte no lo usa nadie
+B 0xA5B0 EL COMBATE. Dracula es una estrella que persigue a Phantomas por la pantalla vacia; hacen falta 16 disparos. Los dos se mueven
+B 0xA5B0 con inercia.
+L 0xA5B0 combate
+C 0xA5B0 fuera los sprites
+C 0xA5B6 dos sprites: Phantomas y Dracula
+C 0xA5BF 0x40 de fuerza, tenga la que tenga
+C 0xA5C7 el conde, entero
+C 0xA5CF la pantalla, vacia
+C 0xA5D2 Phantomas en X = 0x24, altura 0x90
+C 0xA5DB ningun disparo acertado
+C 0xA5EB el conde en X = 0x14, altura 0x90
+C 0xA5F1 forma 2
+C 0xA5F7 su sprite
+C 0xA5FD el altavoz, listo
+L 0xA600 combate_vuelta
+C 0xA600 Phantomas: sentido y velocidad de lado
+C 0xA611 y de arriba abajo
+C 0xA622 lo pinta
+C 0xA625 donde esta el conde
+C 0xA628 16 x 16
+C 0xA62B se tocan?
+C 0xA635 el ruido depende de la altura
+C 0xA63F un punto menos
+C 0xA645 a cero
+C 0xA648 se acabo, sin mirar las vidas
+B 0xA64B Cinco golpes de altavoz, mas graves cuanto mas alto esta.
+L 0xA64B ruido_de_altura
+L 0xA654 a_ganar
+L 0xA657 combate_marca
+L 0xA663 combate_sigue
+L 0xA666 combate_conde
+C 0xA666 1: normal; de 2 a 5: estallando
+C 0xA66E ha acabado de estallar?
+L 0xA677 conde_reaparece
+C 0xA67C en cualquier sitio: R cambia en cada instruccion
+C 0xA67E X de 0 a 60, de 4 en 4
+C 0xA683 la altura
+C 0xA685 como poco, 0x50
+L 0xA68B conde_altura_al_azar
+C 0xA68E parado
+L 0xA695 conde_se_mueve
+C 0xA695 de lado
+C 0xA6A6 y de arriba abajo
+C 0xA6B7 el conde persigue a Phantomas; primero, de lado
+C 0xA6C1 quien esta mas a la derecha
+C 0xA6C7 ya va hacia el
+C 0xA6CB no: frena
+C 0xA6D0 y cambia de sentido
+L 0xA6D5 conde_a_la_derecha
+L 0xA6E8 conde_acelera
+C 0xA6E9 hasta 2
+L 0xA6EE conde_guarda_lado
+L 0xA6EF conde_altura
+C 0xA6EF y luego, de arriba abajo
+C 0xA6F9 quien esta mas alto
+L 0xA70D conde_sube
+L 0xA71F conde_acelera_altura
+C 0xA720 hasta 5
+L 0xA725 conde_guarda_altura
+B 0xA726 Los mandos del combate: las cuatro direcciones empujan y el disparo tira el rayo.
+L 0xA726 combate_mandos
+C 0xA72C ESC: a la presentacion
+C 0xA731 derecha
+C 0xA739 izquierda
+C 0xA741 abajo
+C 0xA749 arriba
+C 0xA752 disparo
+C 0xA758 10000 vueltas de espera
+L 0xA75B combate_espera
+B 0xA763 Empuja hacia la derecha: acelera hasta 2, o frena si iba al reves.
+L 0xA763 empuja_derecha
+C 0xA763 mira a la derecha
+C 0xA76D ya va hacia alli?
+C 0xA773 no pasa de 2
+L 0xA777 empuja_guarda_1
+L 0xA77B frena_izquierda
+C 0xA782 parado: cambia de sentido
+B 0xA788 Lo mismo hacia la izquierda.
+L 0xA788 empuja_izquierda
+C 0xA78A mira a la izquierda
+C 0xA79A no pasa de 2
+L 0xA79E empuja_guarda_2
+L 0xA7A2 frena_derecha
+C 0xA7A9 cambia de sentido
+B 0xA7AE Hacia arriba: hasta 5.
+L 0xA7AE empuja_arriba
+C 0xA7B8 no pasa de 5
+L 0xA7BC empuja_guarda_3
+L 0xA7C0 frena_arriba
+B 0xA7CD Hacia abajo.
+L 0xA7CD empuja_abajo
+C 0xA7D7 no pasa de 5
+L 0xA7DB empuja_guarda_4
+L 0xA7DF frena_abajo
+B 0xA7EB El disparo: una raya desde Phantomas hasta el borde. Acierta si el conde esta delante y a su altura.
+L 0xA7EB dispara_rayo
+C 0xA7EE hacia donde mira
+C 0xA7F1 hacia la izquierda
+C 0xA7F7 estallando no se le puede dar
+C 0xA7FE el conde tiene que estar delante
+C 0xA808 su altura
+C 0xA80F la raya sale 8 pixeles por debajo de la cabeza
+C 0xA811 el conde esta mas abajo
+C 0xA81A o mas arriba
+C 0xA81D un acierto mas
+C 0xA821 a los 16
+C 0xA826 se acabo el conde
+C 0xA829 a estallar
+L 0xA831 borra_rayo_izquierda
+B 0xA835 El ruido del rayo.
+L 0xA835 ruido_del_rayo
+B 0xA846 Lo mismo hacia la derecha.
+L 0xA846 dispara_derecha
+C 0xA84F estallando no
+C 0xA85B detras de Phantomas no
+C 0xA867 mas abajo
+C 0xA870 mas arriba
+C 0xA872 un acierto mas
+C 0xA87B el que hacia 16
+L 0xA886 borra_rayo_derecha
+B 0xA889 Pinta (o borra) la raya: invierte una linea entera de casillas.
+L 0xA889 raya_izquierda
+C 0xA892 de 8 en 8 hacia la izquierda
+L 0xA897 raya_derecha
+C 0xA897 desde el borde derecho de Phantomas
+C 0xA8A2 hasta el final de la pantalla
+C 0xA8A6 de 8 en 8 hacia la derecha
+L 0xA8A8 raya
+C 0xA8A8 cambia el paso en la suma de 0xA8C9
+C 0xA8B2 casillas que hay que invertir
+L 0xA8C1 raya_casilla
+C 0xA8C4 le da la vuelta
+C 0xA8C9 el paso lo escribe 0xA8A8
+B 0xA8D0 Mueve A (de lado) B pasos en el sentido C, y rebota en los bordes: 3 y 0x39.
+L 0xA8D0 rebota_de_lado
+C 0xA8D5 el borde derecho
+C 0xA8D8 ahora hacia la izquierda
+L 0xA8DB rebota_izquierda
+C 0xA8DC el borde izquierdo
+B 0xA8E2 Lo mismo con la altura: entre 0x5A y 0xA0.
+L 0xA8E2 rebota_de_alto
+C 0xA8E7 arriba
+L 0xA8ED rebota_abajo
+C 0xA8EE abajo
+B 0xA8F4 Phantomas en el combate: los dibujos del salto.
+L 0xA8F4 pinta_phantomas_combate
+B 0xA903 El conde: la estrella; el corazon a partir del decimo acierto; o el estallido.
+L 0xA903 pinta_conde
+C 0xA906 estallando?
+C 0xA90D menos de diez aciertos
+C 0xA911 rojo
+C 0xA913 el corazon
+L 0xA919 conde_estrella
+C 0xA919 amarillo
+C 0xA91B la estrella
+L 0xA921 conde_estalla
+C 0xA923 los cuatro dibujos del estallido, de 0x22 en 0x22
+L 0xA929 conde_estalla_suma
+C 0xA92C blanco
+L 0xA92E conde_pinta
+D 0xA93B 0xA93C aciertos Los disparos acertados, 0 a 15
+D 0xA93C 0xA93D conde_estado 1 normal; 2 a 5 los cuatro dibujos del estallido
+D 0xA93D 0xA93F phantomas_de_lado Sentido (1 = derecha) y velocidad
+F 0xA93D 2
+D 0xA93F 0xA941 phantomas_de_alto Sentido (1 = arriba) y velocidad
+F 0xA93F 2
+D 0xA941 0xA943 conde_de_lado Sentido y velocidad del conde
+F 0xA941 2
+D 0xA943 0xA945 conde_de_alto Sentido y velocidad del conde
+F 0xA943 2
+B 0xA945 El final: el castillo, cinco lineas de texto y un silbido que sube.
+L 0xA945 final
+C 0xA945 la pantalla, vacia
+C 0xA94B el castillo
+C 0xA94E altura 0x80, X = 0x1A
+C 0xA951 blanco
+C 0xA956 "POR FIN, EL CONDE DRACULA HA"
+C 0xA95F "SIDO EXPULSADO DE LA FAZ DE LA"
+C 0xA968 "TIERRA."
+C 0xA971 "UN NUEVO LOGRO EN ESTE LARGO"
+C 0xA97A "DIA DE NUESTRO HEROE."
+C 0xA983 de 500 a 1
+L 0xA986 final_silbido
+C 0xA986 la espera, cada vez mas corta
+C 0xA988 veinte golpes de altavoz
+C 0xA994 y a la presentacion
+D 0xA997 0xAA0E textos_final Los cinco textos del final
+D 0xAA0E 0xAA12 resto_final "ROE" y un 0: el final de "HEROE" repetido. No lo usa ninguna instruccion
+B 0xAA12 Prepara el canal A para usarlo de altavoz: todo a cero y el volumen a 15.
+L 0xAA12 altavoz
+B 0xAA1D El altavoz al estilo del Spectrum: A golpes, y HL es la espera entre uno y otro. El tono sale de abrir y cerrar el canal A en el
+B 0xAA1D mezclador (bit 0 del registro 7), no del generador del PSG.
+L 0xAA1D golpes
+C 0xAA1E todo cerrado
+L 0xAA20 golpe
+C 0xAA22 abre o cierra el canal A
+L 0xAA2A golpe_espera
+C 0xAA34 al acabar, cerrado
+L 0xAA3C escribe_psg
+B 0xAA46 Los catorce registros del PSG a cero, y el mezclador cerrado.
+L 0xAA46 calla_psg
+L 0xAA48 calla_registro
+C 0xAA54 todos los canales cerrados
+D 0xAA5A 0xAA66 sonido_ficha_1 Lo que suena por la primera ficha: pasos que quedan, registro del tono, registro del volumen, volumen y sus dos topes, lo que cambia por paso, tono, sus dos topes, lo que cambia y los bits del mezclador
+F 0xAA5A 12
+D 0xAA66 0xAA72 sonido_ficha_2 La segunda ficha, vacia
+F 0xAA66 12
+D 0xAA72 0xAA7E sonido_ficha_3 Y la tercera
+F 0xAA72 12
+D 0xAA7E 0xAA7F mezclador El registro 7 que se prepara en cada interrupcion
+D 0xAA7F 0xAB03 sonidos Los once sonidos: once fichas de doce bytes. El tono de los 7, 8 y 9 lo cambia el juego segun la altura
+F 0xAA7F 12
+B 0xAB03 Un paso de los sonidos. La llama la interrupcion.
+L 0xAB03 suena
+C 0xAB05 las tres fichas
+C 0xAB09 todo cerrado, y cada ficha abre lo suyo
+L 0xAB10 suena_ficha
+C 0xAB11 callada
+C 0xAB18 doce bytes por ficha
+C 0xAB20 el mezclador, de una vez
+B 0xAB2C Un paso de una ficha: el volumen y el tono van y vienen entre sus topes.
+L 0xAB2C suena_una
+C 0xAB2C un paso menos
+C 0xAB32 en un tope del volumen se da la vuelta
+C 0xAB38 o en el otro
+C 0xAB3E el volumen nuevo
+C 0xAB44 a su registro
+C 0xAB4B el tono, igual
+C 0xAB5D el tono nuevo
+C 0xAB61 el byte bajo
+C 0xAB6A el registro de al lado
+C 0xAB6C el byte alto del tono, siempre a cero
+C 0xAB71 abre su canal
+B 0xAB7B Da la vuelta al cambio del volumen.
+L 0xAB7B vuelta_volumen
+B 0xAB86 Da la vuelta al cambio del tono.
+L 0xAB86 vuelta_tono
+B 0xAB91 Empieza el sonido A (0 a 10): copia su ficha encima de la que le toca.
+L 0xAB91 sonido
+C 0xAB91 cuatro bytes por sonido
+C 0xAB99 a que ficha
+C 0xAB9E y de donde
+C 0xABA2 doce bytes
+D 0xABA8 0xABD4 tabla_sonidos Por cada sonido, la ficha donde se copia y donde esta. 0 disparo para jugar, 1 paso, 2 cerrojo, 3 dardo, 4 rayo, 5 muro que se abre, 6 objeto, 7 subir, 8 caer, 9 lo que cae del techo, 10 la ventana
+F 0xABA8 w2
+B 0xABD4 Calla el PSG.
+L 0xABD4 calla
+C 0xABD6 los registros 13 a 0
+L 0xABD6 calla_uno
+C 0xABDF y el mezclador cerrado
+D 0xABE7 0xADC9 castillo El castillo de la pantalla final: 6 x 10 casillas
+F 0xABE7 2,12
+D 0xADC9 0xB400 relleno_ADC9 1591 bytes sin forma de dibujo ni de codigo entre el castillo y el primer ladrillo. No los usa ninguna instruccion
+C 0x85A2 el mando, de 2 a 0
+C 0x85AB lo suma a los disparos de los otros
+C 0x85B7 el mando siguiente
+C 0x85BB sin direccion
+C 0x85C4 los bits de esa direccion
+C 0x85C9 SNSMAT: un 0 es una tecla pulsada
+C 0x85DB junta direccion, disparo, STOP y ESC
+C 0x85E2 tambien los devuelve en A
+C 0x85EE blanco sobre negro
+C 0x85FA todo a cero
+C 0x85FB FILVRM
+C 0x8605 FILVRM, y vuelve
+C 0x860C donde va la tabla: 192 palabras
+C 0x861A las ocho lineas
+C 0x861F las 24 filas
+C 0x8633 los ocho bytes
+C 0x8642 donde empieza la letra
+C 0x8643 una casilla
+C 0x8646 LDIRVM, y vuelve
+C 0x8655 la escribe
+C 0x8659 una columna a la derecha
+C 0x865F la letra siguiente
+C 0x866C WRTVDP
+C 0x8681 la pagina 1
+C 0x868D ocho bytes
+C 0x8692 la tabla de 0x81B0
+C 0x869F las dos de una vez: 0x0F en FORCLR y 0x01 en BAKCLR
+C 0x86B2 RG1SAV; se notara con la siguiente orden que escriba el registro 1
+C 0x86B8 todo negro
+C 0x86C7 lo pinta
+C 0x8745 a donde salta el gancho
+C 0x874E y desde aqui la interrupcion pasa por 0x8622
+C 0x875D no pulsan
+C 0x8760 suena
+C 0x8768 aun pulsan
+C 0x887F el numero de pieza
+C 0x888B la direccion de su dibujo
+C 0x8893 la pinta
+C 0x8899 la pieza siguiente
+C 0x88A2 el operando de 0x863F
+C 0x88AB las escribe
+C 0x88B8 repone las letras
+C 0x88BD altura 0x10, X = 0x12
+C 0x88C5 rojo
+C 0x88CB dos pasos: 8 pixeles
+C 0x88CE el trozo siguiente
+C 0x88D6 lo escribe
+C 0x88DF y esto tambien
+C 0x890F donde van las cifras
+C 0x8914 y lo mismo para las decenas
+C 0x891F 10
+C 0x892A la ultima cifra
+C 0x8932 la escribe
+C 0x893E y vuelve
+C 0x8941 la tinta del Spectrum
+C 0x894C el color, con el fondo negro
+C 0x895F deja puesto su color
+C 0x8969 a 0, tapar
+C 0x8988 la fila siguiente
+C 0x898B C = bytes de una fila de casillas
+C 0x899A mas la X
+C 0x89A9 FILVRM: la fila entera del mismo color
+C 0x89BC DE = el dibujo
+C 0x89CB la direccion de la linea en la VRAM
+C 0x89D0 el byte del dibujo
+C 0x89D7 el color lo dejo 0x894F
+C 0x89E3 las ocho lineas
+C 0x89EC la fila entera
+C 0x89EE HL = lo que queda del dibujo
+C 0x89F8 la tabla de lineas
+C 0x8C5E cuantos hay
+C 0x8C64 primera pasada?
+C 0x8C6F se salta la X y la altura de la ventana
+C 0x8C80 encendido
+C 0x8C86 uno menos por mirar
+C 0x8C8A el cerrojo siguiente
+C 0x8C93 su color, para la vuelta que viene
+C 0x8C98 lo pinta; tapa lo que hubiera
+C 0x8CA8 no lo toca
+C 0x8CB1 suena
+C 0x8CC1 la ficha, con el estado cambiado
+C 0x8CC7 la guarda en la lista de la pantalla
+C 0x8CC9 la lista
+C 0x8CCD la cuenta de los que quedan
+C 0x8CD3 blanco
+C 0x8CE0 0: cerrada
+C 0x8CE6 se salta los que quedan, X y altura
+C 0x8CEF copia la ficha del cerrojo
+C 0x8CF7 encendido o no
+C 0x8D05 el siguiente
+C 0x8D11 dos dibujos por tipo
+C 0x8D15 la lista de la pantalla
+C 0x8D24 la pinta
+C 0x8D28 a partir de aqui, otra vez tapando
+C 0x8D2F 0x8F2D: el ataud las cuenta
+C 0x8D46 espera
+C 0x8D56 siete veces
+C 0x8D73 la direccion del dibujo
+C 0x8D7C lo pinta
+C 0x8DB1 es la (12,10)?
+C 0x8DB3 no
+C 0x8DBA no la lleva
+C 0x8DC7 en el primero
+C 0x8DCC en el segundo; si no, en el tercero
+C 0x8DE3 cuantos hay
+C 0x8DE7 primera pasada?
+C 0x8DF8 seis bytes
+C 0x8DFA sigue ahi?
+C 0x8E07 mil vueltas
+C 0x8E10 con el color cambiado
+C 0x8E14 el objeto siguiente
+C 0x8E1A su color
+C 0x8E1E sin perder el bit 6: no estorba
+C 0x8E34 lo toca?
+C 0x8E38 no
+C 0x8E3B la clase
+C 0x8E40 mas alla de la tabla, nada
+C 0x8E4B la direccion
+C 0x8E4F a la rutina
+C 0x8E7A las vidas
+C 0x8E83 suena
+C 0x8E93 aun cabe
+C 0x8E9B la fuerza nueva
+C 0x8E9E y lo pinta en el marcador
+C 0x8EA5 guarda la ficha con el estado nuevo
+C 0x8EAD suena, quepa o no
+C 0x8EBA que era
+C 0x8ED5 apuntado
+C 0x8ED7 ya no esta en la pantalla
+C 0x8EE1 suena, se abra o no
+C 0x8EE4 llevaba la llave?
+C 0x8EEE la cerradura no vuelve
+C 0x8F16 los cuatro
+C 0x8F1A no suman nueve
+C 0x8F21 el martillo
+C 0x8F24 y la estaca
+C 0x8F2E la fuerza
+C 0x8F38 la guarda
+C 0x8F3B el marcador
+C 0x8F3E el veneno sigue ahi
+C 0x8F46 las vidas
+C 0x8F55 las vidas
+C 0x8F58 la fuerza
+C 0x8F60 mueve la marca
+C 0x8F6B la direccion del dibujo
+C 0x8F74 HL = el dibujo
+C 0x8F77 el sitio
+C 0x8F82 a invertir
+C 0x8F8A lo pinta
+C 0x8F91 otra vez tapando
+C 0x8F9F libre
+C 0x8FA7 libre
+C 0x8FB5 el hueco se queda con el
+C 0x8FBB HL = el dibujo
+C 0x8FC0 y lo apunta para poder borrarlo luego
+C 0x8FC3 y para pintarlo ahora
+C 0x8FD1 el dibujo
+C 0x8FDB lo pinta en el marcador
+C 0x8FF3 los huecos
+C 0x8FFC en el primero
+C 0x9001 en el segundo
+C 0x9005 en el tercero
+C 0x900F la direccion de su dibujo
+C 0x9041 fila por 8
+C 0x904B 1 x 1 casillas
+C 0x904E pinta la casilla
+C 0x9056 todo el ancho
+C 0x905B todo el alto
+C 0x9067 suena
+C 0x9073 la pasada siguiente
+C 0x9078 copia la ficha
+C 0x9081 el estado
+C 0x908C el objeto siguiente
+C 0x9096 su clase
+C 0x90A1 si: C es el numero del muro
+C 0x90A4 la clase siguiente
+C 0x90EF y lo quita de la vista
+C 0x90F2 ENASCR
+C 0x90FD la marca, en su sitio
+C 0x9100 el primer dibujo
+C 0x910B toca la derecha
+C 0x912C aun no ha llegado a cero
+C 0x914B ha llegado arriba: el vuelo
+C 0x9168 la espera
+C 0x916F el motor
+C 0x917E la pinta
+C 0x918C mueve el sprite de la marca
+C 0x9192 para la proxima vez
+C 0x91A9 la pinta entera
+C 0x91B7 la ficha de Phantomas
+C 0x91C6 la marca, en su sitio
+C 0x91CE el dibujo de saltar
+C 0x91D5 aparece Phantomas
+C 0x91EE lo mueve
+C 0x91FA todos los pasos del tramo
+C 0x91FE los ocho tramos
+C 0x9220 HL acaba en 0x00: el valor que se copia
+C 0x9224 el marcador, entero
+C 0x9227 todo libre
+C 0x9245 y con la columna 0, la pantalla (0,8)
+C 0x924B ahi aparece
+C 0x9252 la primera pantalla
+C 0x925A el tercer byte
+C 0x9266 se salta las tiras
+C 0x926C se salta los dibujos
+C 0x9273 se salta los enemigos
+C 0x9278 no cae nada
+C 0x9284 otra vez arriba
+C 0x9289 el siguiente
+C 0x9291 se salta los dardos
+C 0x9299 se salta los ascensores
+C 0x92A2 se salta la lista
+C 0x92A4 la otra lista
+C 0x92A9 no hay cerrojos
+C 0x92B6 el siguiente
+C 0x92BC no hay objetos
+C 0x92C5 el siguiente
+C 0x92CC las 95
+C 0x92CF la primera
+C 0x92EA prueba con la siguiente
+C 0x92EC se salta columna, fila y tamano
+C 0x92FB busca y monta la nueva
+C 0x9308 FILVRM
+C 0x9313 FILVRM, y vuelve
+C 0x9324 detras de las tiras
+C 0x9330 detras de los dibujos
+C 0x933A 8 bytes por enemigo
+C 0x9343 8 menos 1: 7 bytes por cada cosa que cae
+C 0x934E 4 bytes por dardo
+C 0x9359 6 por ascensor
+C 0x9363 5 por rayo
+C 0x936D 5 por fuego
+C 0x9380 todo apuntado
+C 0x9384 no hay tiras
+C 0x9395 la pinta
+C 0x939B la tira siguiente
+C 0x93A4 los tamanos de los grupos
+C 0x93AD desde 1
+C 0x93BD queda apuntado
+C 0x93C5 vuelve al primero
+C 0x93DF lo pinta
+C 0x93FB mas a la derecha
+C 0x9406 8 pixeles a la izquierda
+C 0x940D la altura nueva
+C 0x9418 el trozo siguiente
+C 0x941D no hay
+C 0x9421 X y altura
+C 0x9425 el numero
+C 0x942F la direccion del dibujo
+C 0x9437 lo pinta
+C 0x943D el siguiente
+C 0x9445 HL = su casilla
+C 0x9458 0x40 u 0
+C 0x945B todo el ancho
+C 0x945E la fila de abajo
+C 0x9460 todo el alto
+C 0x9474 HL = 0x7E00 + 32 x fila + columna
+C 0x96AE la direccion
+C 0x96B2 a la suya
+C 0x96C8 la linea
+C 0x96D0 la X
+C 0x96E0 ocho bytes por patron
+C 0x96E2 el dibujo, de la ficha
+C 0x96E9 X y linea
+C 0x96EC DE = la VRAM, HL = el dibujo
+C 0x96F4 LDIRVM
+C 0x9700 FILVRM
+C 0x9706 X y linea
+C 0x9709 DE = la VRAM, HL = el dibujo
+C 0x9711 LDIRVM
+C 0x9720 FILVRM
+C 0x9734 FILVRM
+C 0x973A X y linea
+C 0x973D DE = la VRAM, HL = el dibujo
+C 0x9745 LDIRVM: 16 bytes de una vez
+C 0x974F FILVRM
+C 0x975C cuatro bytes por sprite: el patron vale de sitio
+C 0x9769 LDIRVM
+C 0x976D X y linea
+C 0x9770 DE = la VRAM, HL = el dibujo
+C 0x97B3 X y linea
+C 0x97B6 DE = la VRAM, HL = el dibujo
+C 0x9826 FILVRM
+C 0x9840 ATRBAS
+C 0x9851 LDIRVM: las dos entradas
+C 0x9855 X y linea
+C 0x9858 DE = la VRAM, HL = el dibujo
+C 0x9884 las cuatro columnas
+C 0x989D ATRBAS
+C 0x98AE LDIRVM: las dos entradas
+C 0x98B2 X y linea
+C 0x98B5 DE = la VRAM, HL = el dibujo
+C 0x98E5 las cuatro columnas
+C 0x98ED las dos mitades
+C 0x991A ATRBAS
+C 0x992B LDIRVM: las cuatro entradas
+C 0x992F X y linea
+C 0x9932 DE = la VRAM, HL = el dibujo
+C 0x9988 FILVRM
+C 0x999D FILVRM
+C 0x99B7 ATRBAS
+C 0x99C8 LDIRVM: las dos entradas
+C 0x99CC la copia de la tabla
+C 0x99D5 X = 0
+C 0x99D8 el numero de patron
+C 0x99DD los 32
+C 0x99EB todo a cero
+C 0x99F0 a su ficha
+C 0x9A0F le pone el dibujo
+C 0x9A13 todo limpio
+C 0x9A1A Phantomas, el primero: asi queda por delante
+C 0x9A2F sin enemigos
+C 0x9A61 y lo pinta
+C 0x9A6B el enemigo siguiente
+C 0x9A75 cuantos hay
+C 0x9A79 sin dardos
+C 0x9A89 en la ficha; se vera al entrar en juego
+C 0x9AA4 a la derecha
+C 0x9AA9 velocidad -2
+C 0x9AAD a la izquierda
+C 0x9AB2 velocidad -8
+C 0x9AB6 la salida se cuenta en altura
+C 0x9AB9 el dibujo
+C 0x9ABF de donde sale
+C 0x9AC2 la velocidad
+C 0x9AC5 la forma
+C 0x9AC8 el color
+C 0x9AE3 el dardo siguiente
+C 0x9AED cuantos hay
+C 0x9AF1 sin ascensores
+C 0x9AFD de lado, tal cual
+C 0x9B05 la X
+C 0x9B0A la altura
+C 0x9B1A el color
+C 0x9B1F la forma
+C 0x9B2F el siguiente sitio libre
+C 0x9B35 el dibujo
+C 0x9B3B lo pinta
+C 0x9B46 el ascensor siguiente
+C 0x9B54 PATBAS
+C 0x9B61 LDIRVM
+C 0x9B6D FILVRM
+C 0x9B76 IX = la entrada de su tipo
+C 0x9B7C su sitio en la copia
+C 0x9B93 con uno basta
+C 0x9B9E para el siguiente
+C 0x9BA9 a cifras
+C 0x9BAF la escribe
+C 0x9BB5 a cifras
+C 0x9BBB la escribe
+C 0x9BC2 la guarda
+C 0x9BDC todos los sprites
+C 0x9BE8 por 4
+C 0x9BFB cuantos objetos
+C 0x9C03 cuantos fuegos
+C 0x9C0B queda algo de espera
+C 0x9C1B la espera
+C 0x9C37 en el salto manda otra rutina
+C 0x9C3E 1 si esta en el aire
+C 0x9C45 pisando algo
+C 0x9C55 cae
+C 0x9C5A en la ficha del sonido 8
+C 0x9C5F suena
+C 0x9C62 lo pinta mas abajo
+C 0x9C71 aqui se queda parado
+C 0x9C86 la vuelta que viene empieza a subir
+C 0x9C89 A = los mandos
+C 0x9C8E se acabo la partida
+C 0x9C93 se para
+C 0x9C98 solo hace algo con el truco
+C 0x9CA3 a andar
+C 0x9CAD a andar
+C 0x9CB4 salta; en el aire avanzara hacia donde mire (0x9F04)
+C 0x9CBB igual, con diez pasos
+C 0x9CBE nada pulsado
+C 0x9CCF salta hacia alli
+C 0x9CD5 salta hacia alli
+C 0x9CDB cambia de pantalla
+C 0x9CF0 se queda donde esta
+C 0x9CFB la X nueva
+C 0x9D08 su dibujo
+C 0x9D0B lo pinta
+C 0x9D10 suena
+C 0x9D20 la misma altura
+C 0x9D2D una columna mas o menos
+C 0x9D37 mira el plano
+C 0x9D3C sin pantalla encima
+C 0x9D49 la altura de entrada
+C 0x9D50 la fila nueva
+C 0x9D53 la marca de la fuerza
+C 0x9D56 CLRSPR
+C 0x9D5D nada que guardar
+C 0x9D74 la guarda como estaba en la lista
+C 0x9D83 el siguiente
+C 0x9D85 a la otra pantalla
+C 0x9D8E sigue como si no lo hubiera pulsado
+C 0x9D97 a la pantalla elegida
+C 0x9D9E sigue pulsado
+C 0x9DA0 los mandos
+C 0x9DB4 una columna mas
+C 0x9DBA una columna menos
+C 0x9DC2 una fila menos
+C 0x9DC8 nada
+C 0x9DD4 la pantalla elegida, todavia sin entrar
+C 0x9DE0 la espera
+C 0x9DE2 a seguir eligiendo
+C 0x9DEE el plano
+C 0x9DF4 lo que hay en el
+C 0x9E04 en la ficha
+C 0x9E0F la altura que toca mirar
+C 0x9E20 la X que toca mirar
+C 0x9E26 es un obstaculo
+C 0x9E2D las cuatro alturas
+C 0x9E36 hay pared
+C 0x9E3C de entrada, no hay sitio
+C 0x9E58 ocupada
+C 0x9E5C ocupada
+C 0x9E67 ocupada
+C 0x9E6A hay sitio
+C 0x9E71 para buscar la pared
+C 0x9E7D sale en pleno salto
+C 0x9E83 sale en pleno salto
+C 0x9E8E mira
+C 0x9EA1 1 es que hay pared
+C 0x9EAB no puede subir ni bajar
+C 0x9EBD a la pantalla de encima
+C 0x9EC2 a la de abajo
+C 0x9EC6 la altura nueva
+C 0x9ECF le pone el dibujo
+C 0x9EDA en la ficha del 7 y en la del 8
+C 0x9EE2 suena en cada paso
+C 0x9EE5 lo pinta
+C 0x9EEC no ha chocado
+C 0x9EF3 de pie
+C 0x9EFA quedan pasos
+C 0x9F01 se acabaron
+C 0x9F0F mira a la izquierda
+C 0x9F16 los mandos, otra vez
+C 0x9F1C pulsan hacia el otro lado: cae a plomo
+C 0x9F1F avanza
+C 0x9F2A ahora, a bajar
+C 0x9F2E se acabo el salto
+C 0x9F3D le pone el dibujo
+C 0x9F40 lo pinta
+C 0x9F4A sin enemigos
+C 0x9F60 el siguiente
+C 0x9F6D ancho y alto
+C 0x9F76 contesta en 0xA5A7
+C 0x9F96 toca moverla
+C 0x9F99 y esta vuelta, no
+C 0x9FB9 las suelta
+C 0x9FD1 se pasa
+C 0x9FD6 se pasa
+C 0x9FE0 se pasa
+C 0x9FE5 se pasa
+C 0x9FED desde la vuelta que viene
+C 0x9FFD 4 o 0
+C 0xA005 la X y la altura nuevas
+C 0xA015 el cuadro nuevo
+C 0xA01B lo pinta
+C 0xA01F para la prueba que viene
+C 0xA02B los demas no estorban
+C 0xA036 se quedan ocupadas
+C 0xA048 el primer dibujo
+C 0xA04E bytes por dibujo
+C 0xA055 256
+C 0xA060 en la ficha
+C 0xA06B sin dardos
+C 0xA076 los que caen, aparte
+C 0xA07E ya va volando
+C 0xA08B esta mas arriba
+C 0xA08F o mas abajo
+C 0xA094 aparece
+C 0xA09B lo pinta
+C 0xA0A0 suena
+C 0xA0A3 toca a Phantomas?
+C 0xA0B0 el siguiente
+C 0xA0BA alto
+C 0xA0BC ancho
+C 0xA0C3 contesta en 0xA5A7
+C 0xA0CC ya va volando
+C 0xA0D6 aun no llega
+C 0xA0DB ya ha pasado
+C 0xA0E0 lo pinta donde esta
+C 0xA0EC si
+C 0xA101 lo esconde
+C 0xA106 lo pinta donde esta
+C 0xA112 ha llegado abajo
+C 0xA11C vuelve arriba
+C 0xA133 su dibujo
+C 0xA139 lo pinta en el techo
+C 0xA13E el siguiente
+C 0xA14B la direccion
+C 0xA155 nada
+C 0xA15A IY = la ficha, para los limites
+C 0xA166 HL = el dibujo
+C 0xA170 a caer
+C 0xA179 guarda la ficha
+C 0xA17D el siguiente
+C 0xA1A2 en la ficha del sonido 9
+C 0xA1A8 suena
+C 0xA1AF deja libre su sitio
+C 0xA1B1 invertido otra vez: desaparece
+C 0xA1BF aun no
+C 0xA1CC lo pinta y ocupa su sitio: una vez abajo se puede pisar
+C 0xA1DF le ha dado
+C 0xA1F9 alli
+C 0xA200 lo pinta
+C 0xA208 invirtiendo
+C 0xA210 lo pinta
+C 0xA215 otra vez tapando
+C 0xA228 sin ascensores
+C 0xA234 de lado
+C 0xA23B no va encima
+C 0xA242 sube
+C 0xA250 con suelo debajo, el ascensor sigue solo
+C 0xA261 a Phantomas, primero
+C 0xA26C la altura nueva
+C 0xA275 si
+C 0xA281 al reves
+C 0xA284 lo pinta
+C 0xA292 el siguiente
+C 0xA2A2 hay sitio: suben juntos
+C 0xA2B0 no va encima
+C 0xA2BC hay pared?
+C 0xA2CF 1, a la derecha
+C 0xA2D9 cambia de pantalla
+C 0xA2E6 a Phantomas, primero
+C 0xA2F1 la X nueva
+C 0xA301 no esta a su altura
+C 0xA32A ocupadas o libres
+C 0xA33F cinco bytes
+C 0xA346 solo pintar
+C 0xA34E se enciende
+C 0xA352 se apaga
+C 0xA361 suena
+C 0xA368 una casilla de ancho o de alto
+C 0xA372 tumbado
+C 0xA382 lo toca?
+C 0xA38F guarda la ficha
+C 0xA395 el siguiente
+C 0xA3A1 80 vueltas
+C 0xA3AB 0x1F: encendido
+C 0xA3B3 de pie
+C 0xA3B7 tumbado
+C 0xA3BE apagado
+C 0xA3C1 invertido otra vez: desaparece
+C 0xA3C9 invirtiendo
+C 0xA3CC blanco, y se puede pasar
+C 0xA3D2 lo pinta
+C 0xA3DC hasta el final
+C 0xA3E9 invirtiendo
+C 0xA3F2 lo pinta
+C 0xA3FE hasta el final
+C 0xA419 cinco bytes
+C 0xA420 solo pintar
+C 0xA42E arde
+C 0xA44C guarda la ficha
+C 0xA452 el siguiente
+C 0xA46E lo pinta: aparece o desaparece
+C 0xA480 el dibujo nuevo
+C 0xA491 el pequeno
+C 0xA4AC el pequeno
+C 0xA4BA cuatro dibujos seguidos
+C 0xA4C2 invirtiendo
+C 0xA4C7 lo pinta
+C 0xA4CB otra vez tapando
+C 0xA4D5 de entrada, no
+C 0xA4DB tres pasos: el ancho del cuerpo
+C 0xA4F5 hacia abajo
+C 0xA500 le ha tocado?
+C 0xA50B no es el foso
+C 0xA519 suena
+C 0xA523 la fuerza nueva
+C 0xA52C la cuenta de vidas
+C 0xA530 el marcador
+C 0xA535 0x58
+C 0xA541 pierde todo
+C 0xA544 el altavoz, listo
+C 0xA54D la espera entre golpes
+C 0xA552 suena
+C 0xA561 lo pinta temblando
+C 0xA565 el barrido
+C 0xA568 los 16
+C 0xA56E a cifras
+C 0xA574 solo la ultima
+C 0xA58B su patron
+C 0xA59A LDIRVM: una entrada
+C 0xA5B3 fichas nuevas
+C 0xA5BC la marca de la fuerza, el tercero
+C 0xA5C1 0x40
+C 0xA5CC empieza mirando a la izquierda
+C 0xA5D5 su ficha
+C 0xA5D8 lo pinta
+C 0xA5DF los dos, parados
+C 0xA5EE su ficha
+C 0xA5F4 la forma, y un color que cambia al pintarlo
+C 0xA5FA el segundo sprite
+C 0xA607 avanza y rebota
+C 0xA60D guarda sentido y velocidad
+C 0xA618 avanza y rebota
+C 0xA632 no
+C 0xA639 suena
+C 0xA643 le queda
+C 0xA650 suena
+C 0xA654 el final
+C 0xA65F mueve la marca
+C 0xA66B normal
+C 0xA672 el dibujo siguiente del estallido
+C 0xA69C avanza y rebota
+C 0xA6AD avanza y rebota
+C 0xA6C2 el conde esta a la izquierda
+C 0xA6DA ya va hacia el
+C 0xA6E3 ahora a la derecha
+C 0xA6EB ya va a tope
+C 0xA6FA el conde esta mas bajo
+C 0xA700 ya va hacia el
+C 0xA708 ahora hacia abajo
+C 0xA711 ya va hacia el
+C 0xA71A ahora hacia arriba
+C 0xA726 el conde
+C 0xA729 los mandos, uno a uno
+C 0xA72E a la presentacion
+C 0xA733 empuja
+C 0xA73B empuja
+C 0xA743 empuja
+C 0xA74B empuja
+C 0xA754 dispara: mientras se pulse, un rayo por vuelta
+C 0xA760 otra vuelta
+C 0xA767 lo pinta mirando a la derecha
+C 0xA77F todavia frena
+C 0xA784 ahora a la derecha
+C 0xA78D lo pinta mirando a la izquierda
+C 0xA7A6 todavia frena
+C 0xA7AA ahora a la izquierda
+C 0xA7B3 iba bajando
+C 0xA7C9 ahora hacia arriba
+C 0xA7D2 iba subiendo
+C 0xA7E7 ahora hacia abajo
+C 0xA7EF mira a la derecha
+C 0xA7F4 suena mientras se ve
+C 0xA7FC no cuenta
+C 0xA806 el conde esta a la derecha
+C 0xA812 fallo
+C 0xA816 los 16 pixeles del conde
+C 0xA81B fallo
+C 0xA823 uno mas
+C 0xA82E el primer dibujo del estallido
+C 0xA831 la raya, otra vez: se borra
+C 0xA83A suena
+C 0xA842 y otra vez, mas agudo
+C 0xA846 la raya
+C 0xA849 suena mientras se ve
+C 0xA851 no cuenta
+C 0xA878 uno mas
+C 0xA880 a estallar
+C 0xA883 el primer dibujo del estallido
+C 0xA886 la raya, otra vez: se borra
+C 0xA889 X y altura de Phantomas
+C 0xA894 a pintarla
+C 0xA8AD IX = la linea en la VRAM
+C 0xA8B8 donde empieza la linea
+C 0xA8C1 RDVRM
+C 0xA8C6 WRTVRM
+C 0xA8CD hasta el borde
+C 0xA8D2 va a la izquierda
+C 0xA8D7 no ha llegado
+C 0xA8DE no ha llegado
+C 0xA8DF ahora hacia la derecha
+C 0xA8E4 va hacia abajo
+C 0xA8E9 no ha llegado
+C 0xA8EA ahora hacia abajo
+C 0xA8F0 no ha llegado
+C 0xA8F1 ahora hacia arriba
+C 0xA8FD le pone el dibujo
+C 0xA900 lo pinta
+C 0xA908 si
+C 0xA90F la estrella
+C 0xA92E el color
+C 0xA931 el dibujo
+C 0xA938 lo pinta
+C 0xA948 CLRSPR
+C 0xA953 lo pinta
+C 0xA95C lo escribe
+C 0xA965 lo escribe
+C 0xA96E lo escribe
+C 0xA977 lo escribe
+C 0xA980 lo escribe
+C 0xA98B suena
+C 0xA992 las 500 veces
+C 0xAA12 los demas registros
+C 0xAA15 volumen 15
+C 0xAA17 el registro 8: el del canal A
+C 0xAA26 abre o cierra
+C 0xAA2D la espera
+C 0xAA32 todos los golpes
+C 0xAA40 WRTPSG
+C 0xAA4C a cero
+C 0xAA50 los catorce
+C 0xAB0B empieza a preparar el registro 7
+C 0xAB15 le toca sonar
+C 0xAB1E las tres
+C 0xAB26 WRTPSG
+C 0xAB35 da la vuelta
+C 0xAB3B da la vuelta
+C 0xAB48 WRTPSG
+C 0xAB51 da la vuelta
+C 0xAB57 da la vuelta
+C 0xAB64 WRTPSG
+C 0xAB6E WRTPSG
+C 0xAB77 para el final
+C 0xAB81 cambia de signo
+C 0xAB8C cambia de signo
+C 0xABA5 y desde la interrupcion que viene, suena
+C 0xABDA WRTPSG
+C 0xABDD los catorce
+C 0xABE3 WRTPSG
+C 0x907E seis bytes
+C 0x93D5 el alto
+C 0x97BE LDIRVM
+C 0x97D0 LDIRVM
+C 0x97E3 LDIRVM
+C 0x97F5 LDIRVM
+C 0x9808 LDIRVM
+C 0x981A LDIRVM
+C 0x982F y el del segundo
+C 0x9835 la misma linea
+C 0x983D la X, corrida
+C 0x9863 LDIRVM
+C 0x9875 LDIRVM
+C 0x9892 la misma linea
+C 0x989A la X, corrida
+C 0x98C4 LDIRVM
+C 0x98D6 LDIRVM
+C 0x98F5 el segundo
+C 0x98F8 el tercero
+C 0x98FB y el cuarto
+C 0x9901 el segundo, a la altura del primero
+C 0x9906 el tercero
+C 0x9909 y el cuarto, debajo
+C 0x990F el tercero, bajo el primero
+C 0x9914 el segundo
+C 0x9917 y el cuarto, corridos
+C 0x993A LDIRVM
+C 0x994C LDIRVM
+C 0x995F LDIRVM
+C 0x9971 LDIRVM
+C 0x997E LDIRVM
+C 0x9994 LDIRVM
+C 0x99AE la linea del segundo
+C 0x9778 LDIRVM
+C 0x978A LDIRVM
+C 0x979D LDIRVM
+C 0x97AD LDIRVM
+C 0x97B0 el color y los atributos
+C 0x9703 el color y los atributos
+C 0x9737 el color y los atributos
+C 0x9A35 en la ficha
+C 0x9A3A en la ficha
+C 0x9A3F en la ficha
+C 0x9A44 en la ficha
+C 0x9A49 en la ficha
+C 0x9A4E en la ficha
+C 0x9A53 en la ficha
+C 0x9A58 en la ficha
+C 0x9A7F en la ficha
+C 0x9A84 en la ficha
+C 0x9A92 en la ficha
+C 0x9AF7 en la ficha
+C 0x9B0F en la ficha
+C 0x9B14 en la ficha
+C 0x85AE el mando que toca
+C 0x85B4 el centro?
+C 0x85D0 no esta pulsada
+C 0x85D6 no esta pulsada
+C 0x8601 los 6144 de colores
+C 0x8617 y su byte alto
+C 0x862F por 4
+C 0x8666 apunta el valor nuevo
+C 0x8675 apunta el valor nuevo
+C 0x8887 BC = dos veces el numero, en dos sumas
+C 0x891A cabia: otra vez
+C 0x8921 cabia: otra vez
+C 0x8944 cuenta desde 0x8953
+C 0x894A la tinta es el indice
+C 0x8983 la altura baja
+C 0x8986 y HL ya apunta a la fila siguiente del dibujo
+C 0x89D2 WRTVRM
+C 0x89DA WRTVRM
+C 0x89F3 linea = 0xB0 - altura
+C 0x8C75 cuatro bytes
+C 0x8C87 y lo apunta
+C 0x8CAC para el dibujo apagado
+C 0x8CB5 estado 0
+C 0x8CEC cuatro bytes
+C 0x8CFE uno menos por mirar
+C 0x8D0C C = 0 apagado, 1 encendido
+C 0x8D10 el primer par es el de la ventana
+C 0x8D13 y los pinta la rutina comun
+C 0x8D32 el color de la ventana
+C 0x8DD6 el que se borra
+C 0x8DF5 seis bytes
+C 0x8E0D seis bytes
+C 0x8E20 para la vuelta que viene
+C 0x8E47 la tabla
+C 0x8E97 las vidas
+C 0x8EC0 la clase 0x14
+C 0x8EC2 a 0x8D9E
+C 0x8EC9 a 0x8F2A
+C 0x8ECE a 0x8F2B
+C 0x8EDF sonido 6
+C 0x8F0E los cuatro contadores, seguidos
+C 0x8F1E a cero
+C 0x8F43 la barra, a tope
+C 0x8F67 la tabla de 26 dibujos
+C 0x8F7E el ataud
+C 0x8F9B el primer hueco
+C 0x8FA2 tres bytes por hueco
+C 0x8FAF cabe
+C 0x8FC7 una entrada antes de la primera
+C 0x8FCE X y altura
+C 0x8FEF de momento, no la lleva
+C 0x8FF6 tres bytes por hueco
+C 0x9009 la llevaba
+C 0x9055 menos casillas
+C 0x9072 una pasada menos
+C 0x909C las siete
+C 0x90A3 la clase siguiente
+C 0x90E8 la altura de su ficha
+C 0x90F7 la de ahora
+C 0x90FA y la de antes
+C 0x9114 la marca de antes, para borrarla
+C 0x9120 0 o 1
+C 0x9125 toca bajar
+C 0x913F la de antes
+C 0x9146 la nueva
+C 0x915E la proxima, la izquierda
+C 0x916C un ruido grave
+C 0x9187 la posicion que toca
+C 0x9199 82 bytes por dibujo
+C 0x91A1 hasta el que toca
+C 0x91BD forma y color
+C 0x91C3 el primer sprite
+C 0x91DA la tabla de tramos
+C 0x91EB la altura nueva
+C 0x921A copia hacia delante
+C 0x9230 los diez
+C 0x9265 6 por el numero de tiras
+C 0x926B 4 por el numero de dibujos
+C 0x9272 8 por el numero de enemigos
+C 0x9298 6 por ascensor
+C 0x92D9 no es
+C 0x92E1 esta es
+C 0x9301 GRPCGP
+C 0x930B GRPCOL
+C 0x9310 4096 bytes: 16 filas
+C 0x938F seis bytes
+C 0x93A8 y se queda en A la suma
+C 0x93C1 vale
+C 0x93EA hacia la derecha
+C 0x93EE hacia abajo
+C 0x93F2 en diagonal
+C 0x9415 las que quedan
+C 0x99BB el patron es tambien su sitio en la tabla
+C 0x99E2 copia hacia delante
+C 0x99E9 un cero
+C 0x99FB estado 1
+C 0x9A95 otra vez el sentido
+C 0x9AAB 2: a la izquierda
+C 0x9B2B cuatro bytes por sprite
+C 0x9B40 la ficha siguiente
+C 0x9B7F y su byte alto
+C 0x9BD9 a 0
+C 0x9C0A cuanto mas haya, menos espera
+C 0x9C3B abajo
+C 0x9C83 a 0: sube
+C 0x9CB2 bit 1: abajo
+C 0x9CB9 bit 0: arriba
+C 0x9CD3 bit 0: arriba
+C 0x9CEB lo que ha encontrado
+C 0x9D04 0 a 3
+C 0x9D07 mas 4 si mira a la izquierda
+C 0x9D2E la columna nueva
+C 0x9D7A 16 bytes por ficha
+C 0x9DCF y lo mismo con la fila
+C 0x9DE9 mas la columna
+C 0x9DFD por 32
+C 0x9E03 en 0x6626
+C 0x9E1C la X de Phantomas
+C 0x9E30 a 0
+C 0x9E4E la altura que toca
+C 0x9E8B donde mirar
+C 0x9EC5 sube o baja
+C 0x9ED5 mas alto, mas agudo
+C 0x9EF9 0xA5A5
+C 0x9F24 0 pasa a 1 y 1 a 0
+C 0x9F4B la primera ficha
+C 0x9F59 16 bytes por ficha
+C 0x9F68 la tabla de tamanos
+C 0x9F8D solo la tiene la bandera
+C 0x9FB6 un rectangulo de 2 x 2
+C 0x9FCD la altura que tendria
+C 0x9FDC la X que tendria
+C 0x9FEB cambia de signo
+C 0xA00E el cuadro de ahora
+C 0xA033 un rectangulo de 2 x 2
+C 0xA042 la tabla de tipos
+C 0xA06C la primera ficha de dardo
+C 0xA07C ya va volando?
+C 0xA084 los pies: 15 por debajo de la cabeza
+C 0xA08D 16 pixeles
+C 0xA0AA 16 bytes por ficha
+C 0xA0B9 el byte de delante del dibujo
+C 0xA0D1 el cuerpo, 3 pasos
+C 0xA0E6 mas la velocidad
+C 0xA0EE la X nueva
+C 0xA10C la velocidad es -8
+C 0xA114 la altura nueva
+C 0xA12D siete bytes
+C 0xA147 la tabla de lo que cae
+C 0xA161 siete bytes
+C 0xA176 siete bytes
+C 0xA193 un paso de margen
+C 0xA1B7 cuatro menos de altura
+C 0xA1EB 0x9492
+C 0xA206 0xAE: distinto de 0
+C 0xA224 cuantos hay
+C 0xA240 4 es subir
+C 0xA24C la respuesta
+C 0xA255 lo que se mueva el ascensor
+C 0xA25D la ficha de Phantomas
+C 0xA28C 16 bytes por ficha
+C 0xA297 mira encima
+C 0xA2B5 -1 tiene el bit 1 puesto
+C 0xA2BF la respuesta
+C 0xA2DC un paso con el ascensor
+C 0xA2FA la altura de los pies encima del ascensor
+C 0xA31A va encima
+C 0xA341 primera pasada?
+C 0xA349 el reloj
+C 0xA35A por debajo de 0x20 esta encendido
+C 0xA376 entre 8: casillas
+C 0xA399 el reloj
+C 0xA3A6 por debajo de 0x20 estaba encendido
+C 0xA3C7 0xAE: distinto de 0
+C 0xA3E7 0xAE: distinto de 0
+C 0xA3FD hasta donde
+C 0xA41B primera pasada?
+C 0xA422 el reloj
+C 0xA455 el reloj
+C 0xA462 por debajo de 0x30 ardia
+C 0xA474 el reloj baja
+C 0xA496 donde esta
+C 0xA4A5 diez bytes por dibujo: una casilla
+C 0xA4B1 34 bytes por dibujo: 2 x 2
+C 0xA4C0 0xAE: distinto de 0
+C 0xA503 1 es que si
+C 0xA516 la espera entre golpes
+C 0xA555 la ficha de Phantomas
+C 0xA60A la X nueva
+C 0xA61B la altura nueva
+C 0xA62E la respuesta
+C 0xA640 la fuerza nueva
+C 0xA689 y si no llega, 0x50 mas
+C 0xA69F la X nueva
+C 0xA6A2 guarda sentido y velocidad
+C 0xA6B0 la altura nueva
+C 0xA6B3 guarda sentido y velocidad
+C 0xA6C4 el sentido
+C 0xA6D5 el sentido
+C 0xA6FC el sentido
+C 0xA70D el sentido
+C 0xA764 0x948D: aqui, el lado
+C 0xA777 la velocidad nueva
+C 0xA802 la X de Phantomas
+C 0xA80C la altura de Phantomas
+C 0xA835 cinco golpes
+C 0xA83D dieciseis golpes
+C 0xA8B4 X por 4
+C 0xA8C0 la primera casilla de la raya
+C 0xA926 34 bytes: 2 de tamano y 32 de dibujo
+C 0xAA24 el registro 7
+C 0xAA36 el registro 7
+C 0xAB5A mas lo que cambia por paso
+C 0xAB74 el bit de su canal
+C 0xAB96 la tabla
+B 0xB400 LOS DIBUJOS. Todos con la misma forma: ancho y alto en casillas, y 8 bytes por casilla, por filas (0x895C).
+D 0xB400 0xB422 ladrillo_1 Ladrillo de 16 x 16: 2 x 2 casillas (fijo 13, cae 0x04, tiras 0)
+F 0xB400 2,16
+D 0xB422 0xB464 ladrillo_doble_1 Ladrillo de 32 x 16: 4 x 2 casillas (fijo 38, tiras 5)
+F 0xB422 2,32
+D 0xB464 0xB4DE nube La nube del patio: 5 x 3 casillas (fijo 1)
+F 0xB464 2,8
+D 0xB4DE 0xB560 sol El sol: 4 x 4 casillas (fijo 2)
+F 0xB4DE 2,32
+D 0xB560 0xB56A cristal El destello que abre el muro 7 (clase 0x11): 1 x 1 casillas (objeto 0x00)
+F 0xB560 2,8
+D 0xB56A 0xB574 tronera_derecha La boca de los dardos, mirando a la derecha: 1 x 1 casillas (fijo 0)
+F 0xB56A 2,8
+D 0xB574 0xB57E cerradura_del_cristal El sitio del destello (clase 0x12): 1 x 1 casillas (objeto 0x02)
+F 0xB574 2,8
+D 0xB57E 0xB5A0 pieza La pieza partida que abre el muro 6 (clase 0x0F): 2 x 2 casillas (objeto 0x12)
+F 0xB57E 2,16
+D 0xB5A0 0xB5AA tronera_izquierda La boca de los dardos, en pequeno: 1 x 1 casillas (fijo 27)
+F 0xB5A0 2,8
+D 0xB5AA 0xB5F4 telaranya_1 Telarana: 3 x 3 casillas (fijo 7)
+F 0xB5AA 2,24
+D 0xB5F4 0xB63E telaranya_2 Telarana, al reves: 3 x 3 casillas (fijo 54)
+F 0xB5F4 2,24
+D 0xB63E 0xB648 bolita_1 Bolita de 8 x 8: 1 x 1 casillas (fijo 16, tiras 14)
+F 0xB63E 2,8
+D 0xB648 0xB6C2 ataud_pequenyo Ataud: 3 x 5 casillas (fijo 10)
+F 0xB648 2,24
+D 0xB6C2 0xB6CC veneno_dibujo El veneno (clase 0x0E): 1 x 1 casillas (objeto 0x06)
+F 0xB6C2 2,8
+D 0xB6CC 0xB6D6 bolita_2 Bolita de 8 x 8: 1 x 1 casillas (fijo 12, tiras 10)
+F 0xB6CC 2,8
+D 0xB6D6 0xB738 panyo Dos panos colgados: 3 x 4 casillas (fijo 11)
+F 0xB6D6 2,24
+D 0xB738 0xB75A estrella La estrella: cae del techo, y es Dracula en el combate: 2 x 2 casillas (cae 0x00)
+F 0xB738 2,16
+D 0xB75A 0xB77C bloque Bloque liso: 2 x 2 casillas (fijo 5, cae 0x02)
+F 0xB75A 2,16
+D 0xB77C 0xB7DE ventana_cerrada La ventana cerrada: 3 x 4 casillas (ventana 0)
+F 0xB77C 2,24
+D 0xB7DE 0xB840 ventana_abierta La ventana abierta: 3 x 4 casillas (ventana 1)
+F 0xB7DE 2,24
+D 0xB840 0xB862 hamburguesa Comida: 2 x 2 casillas (objeto 0x08)
+F 0xB840 2,16
+D 0xB862 0xB874 cerrojo_techo_encendido Cerrojo del techo, encendido: 2 x 1 casillas (ventana 5)
+F 0xB862 2,16
+D 0xB874 0xB886 cerrojo_techo_apagado Cerrojo del techo, apagado: 2 x 1 casillas (ventana 4)
+F 0xB874 2,16
+D 0xB886 0xB898 cerrojo_1_encendido Cerrojo de pared, encendido: 1 x 2 casillas (ventana 3)
+F 0xB886 2,8
+D 0xB898 0xB8AA cerrojo_1_apagado Cerrojo de pared, apagado: 1 x 2 casillas (ventana 2)
+F 0xB898 2,8
+D 0xB8AA 0xB8BC tejado_1 Escalon del tejado: 2 x 1 casillas (fijo 26, tiras 34)
+F 0xB8AA 2,16
+D 0xB8BC 0xB8CE tejado_2 Escalon del tejado: 2 x 1 casillas (tiras 35)
+F 0xB8BC 2,16
+D 0xB8CE 0xB8E0 tejado_pico La punta del tejado: 2 x 1 casillas (fijo 29)
+F 0xB8CE 2,16
+D 0xB8E0 0xB8F2 tejado_3 Escalon del tejado: 2 x 1 casillas (fijo 25, tiras 37)
+F 0xB8E0 2,16
+D 0xB8F2 0xB904 tejado_4 Escalon del tejado: 2 x 1 casillas (tiras 36)
+F 0xB8F2 2,16
+D 0xB904 0xB916 pie_de_vela Pie de candelabro: 1 x 2 casillas (fijo 32)
+F 0xB904 2,8
+D 0xB916 0xB938 cruz La cruz (clase 0x13): 2 x 2 casillas (objeto 0x10)
+F 0xB916 2,16
+D 0xB938 0xB95A bollo Comida: 2 x 2 casillas (objeto 0x24)
+F 0xB938 2,16
+D 0xB95A 0xB964 rayo_tumbado_dibujo Un trozo del rayo tumbado: 1 x 1 casillas
+F 0xB95A 2,8
+D 0xB964 0xB976 copa Copa: 1 x 2 casillas (fijo 53)
+F 0xB964 2,8
+D 0xB976 0xBA08 libros Estanteria con libros: 6 x 3 casillas (fijo 42)
+F 0xB976 2,8
+D 0xBA08 0xBA2A platano Comida: 2 x 2 casillas (objeto 0x0E)
+F 0xBA08 2,16
+D 0xBA2A 0xBA44 jamon Comida: 1 x 3 casillas (objeto 0x1C)
+F 0xBA2A 2,8
+D 0xBA44 0xBA76 pollo Comida: 3 x 2 casillas (objeto 0x04)
+F 0xBA44 2,24
+D 0xBA76 0xBA98 llave_cuadrada La llave cuadrada (clase 1): 2 x 2 casillas (objeto 0x0A)
+F 0xBA76 2,16
+D 0xBA98 0xBABA llave_triangular La llave triangular (clase 2): 2 x 2 casillas (objeto 0x20)
+F 0xBA98 2,16
+D 0xBABA 0xBADC llave_redonda La llave redonda (clase 3): 2 x 2 casillas (objeto 0x0C)
+F 0xBABA 2,16
+D 0xBADC 0xBAFE cerradura_cuadrada Su cerradura (clase 5): 2 x 2 casillas (objeto 0x16)
+F 0xBADC 2,16
+D 0xBAFE 0xBB20 cerradura_triangular Su cerradura (clase 6): 2 x 2 casillas (objeto 0x14)
+F 0xBAFE 2,16
+D 0xBB20 0xBB42 cerradura_redonda Su cerradura (clase 7): 2 x 2 casillas (objeto 0x1E)
+F 0xBB20 2,16
+D 0xBB42 0xBB64 llave_de_cruz La llave en forma de cruz (clase 9): 2 x 2 casillas (objeto 0x32)
+F 0xBB42 2,16
+D 0xBB64 0xBB86 cerradura_de_cruz Su cerradura (clase 0x0A): 2 x 2 casillas (objeto 0x1A)
+F 0xBB64 2,16
+D 0xBB86 0xBBA8 taburete Mesilla: 2 x 2 casillas (fijo 30)
+F 0xBB86 2,16
+D 0xBBA8 0xBBBA vela Vela: 1 x 2 casillas (fijo 34)
+F 0xBBA8 2,8
+D 0xBBBA 0xBBEC candelabro Candelabro de tres velas: 3 x 2 casillas (fijo 35)
+F 0xBBBA 2,24
+D 0xBBEC 0xBC36 lampara Lampara del techo: 3 x 3 casillas (fijo 55)
+F 0xBBEC 2,24
+D 0xBC36 0xBC48 cerrojo_2_encendido Cerrojo de la otra pared, encendido: 1 x 2 casillas (ventana 7)
+F 0xBC36 2,8
+D 0xBC48 0xBC5A cerrojo_2_apagado Cerrojo de la otra pared, apagado: 1 x 2 casillas (ventana 6)
+F 0xBC48 2,8
+D 0xBC5A 0xBCBC esqueleto Esqueleto tumbado: 6 x 2 casillas (fijo 72)
+F 0xBC5A 2,8
+D 0xBCBC 0xBDFE ataud_del_conde El ataud de Dracula (clase 0x0B): 5 x 8 casillas (objeto 0x18)
+F 0xBCBC 2,8
+D 0xBDFE 0xBFB0 cama La cama con dosel: 6 x 9 casillas (fijo 31)
+F 0xBDFE 2,8
+D 0xBFB0 0xBFC2 tejado_5 Borde de tejado: 2 x 1 casillas (fijo 56)
+F 0xBFB0 2,16
+D 0xBFC2 0xBFD4 tejado_6 Borde de tejado: 2 x 1 casillas (fijo 58)
+F 0xBFC2 2,16
+D 0xBFD4 0xC0B6 hachas Dos hachas cruzadas: 7 x 4 casillas (fijo 57)
+F 0xBFD4 2,8
+D 0xC0B6 0xC1B8 silla Silla de respaldo alto: 4 x 8 casillas (fijo 40)
+F 0xC0B6 2,32
+D 0xC1B8 0xC22A mesa_tablero El tablero de la mesa: 14 x 1 casillas (fijo 49)
+F 0xC1B8 2,8
+D 0xC22A 0xC24C mesa_pata Pata de la mesa: 1 x 4 casillas (fijo 50)
+F 0xC22A 2,8
+D 0xC24C 0xC2AE mueble Mueble: 3 x 4 casillas (fijo 41)
+F 0xC24C 2,24
+D 0xC2AE 0xC2C8 silla_respaldo_1 Respaldo de silla: 1 x 3 casillas (fijo 48)
+F 0xC2AE 2,8
+D 0xC2C8 0xC32A silla_asiento_1 Asiento de silla: 3 x 4 casillas (fijo 47)
+F 0xC2C8 2,24
+D 0xC32A 0xC344 silla_respaldo_2 Respaldo de silla: 1 x 3 casillas (fijo 52)
+F 0xC32A 2,8
+D 0xC344 0xC3A6 silla_asiento_2 Asiento de silla: 3 x 4 casillas (fijo 51)
+F 0xC344 2,24
+D 0xC422 0xC464 dibujo_C422 Trozo de pared, suelo o techo: 4 x 2 casillas (fijo 44, tiras 6)
+F 0xC422 2,32
+D 0xC464 0xC4A6 dibujo_C464 Trozo de pared, suelo o techo: 4 x 2 casillas (fijo 43, tiras 7)
+F 0xC464 2,32
+D 0xC4A6 0xC4E8 dibujo_C4A6 Trozo de pared, suelo o techo: 4 x 2 casillas (fijo 36, tiras 8)
+F 0xC4A6 2,32
+D 0xC4E8 0xC50A dibujo_C4E8 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 14, tiras 1)
+F 0xC4E8 2,16
+D 0xC50A 0xC52C dibujo_C50A Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 19, tiras 2)
+F 0xC50A 2,16
+D 0xC52C 0xC54E dibujo_C52C Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 39, tiras 3)
+F 0xC52C 2,16
+D 0xC54E 0xC590 dibujo_C54E Trozo de pared, suelo o techo: 4 x 2 casillas (fijo 46, tiras 9)
+F 0xC54E 2,32
+D 0xC590 0xC5B2 dibujo_C590 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 23, tiras 4)
+F 0xC590 2,16
+D 0xC5B2 0xC6F4 armadura_1 Armadura: 4 x 10 casillas (fijo 18)
+F 0xC5B2 2,32
+D 0xC6F4 0xC836 armadura_2 Armadura: 4 x 10 casillas (fijo 37)
+F 0xC6F4 2,32
+D 0xC836 0xC840 dibujo_C836 Trozo de pared, suelo o techo: 1 x 1 casillas (cae 0x0E, tiras 11)
+F 0xC836 2,8
+D 0xC840 0xC84A dibujo_C840 Trozo de pared, suelo o techo: 1 x 1 casillas (cae 0x10, tiras 12)
+F 0xC840 2,8
+D 0xC84A 0xC854 dibujo_C84A Trozo de pared, suelo o techo: 1 x 1 casillas (fijo 33, cae 0x12, tiras 13)
+F 0xC84A 2,8
+D 0xC854 0xC85E tronera_1 Boca de dardos: 1 x 1 casillas (fijo 28)
+F 0xC854 2,8
+D 0xC85E 0xC868 tronera_2 Boca de dardos del techo: 1 x 1 casillas (fijo 9)
+F 0xC85E 2,8
+D 0xC868 0xC872 gancho Remate de rayo de pie: 1 x 1 casillas (fijo 8)
+F 0xC868 2,8
+D 0xC872 0xC87C tronera_3 Boca de dardos: 1 x 1 casillas (fijo 6)
+F 0xC872 2,8
+D 0xC87C 0xC886 tronera_4 Remate del techo: 1 x 1 casillas (fijo 17)
+F 0xC87C 2,8
+D 0xC886 0xC8A8 dibujo_C886 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 63, tiras 19)
+F 0xC886 2,16
+D 0xC8A8 0xC8CA dibujo_C8A8 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 59, cae 0x08, tiras 20)
+F 0xC8A8 2,16
+D 0xC8CA 0xC8EC dibujo_C8CA Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 61, cae 0x0A, tiras 21)
+F 0xC8CA 2,16
+D 0xC8EC 0xC90E dibujo_C8EC Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 66, cae 0x0C, tiras 22)
+F 0xC8EC 2,16
+D 0xC90E 0xC930 dibujo_C90E Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 60, tiras 23)
+F 0xC90E 2,16
+D 0xC930 0xC952 dibujo_C930 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 62, tiras 24)
+F 0xC930 2,16
+D 0xC952 0xC974 dibujo_C952 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 64, tiras 25)
+F 0xC952 2,16
+D 0xC974 0xC996 dibujo_C974 Trozo de pared, suelo o techo: 2 x 2 casillas (tiras 26)
+F 0xC974 2,16
+D 0xC996 0xC9B8 dibujo_C996 Trozo de pared, suelo o techo: 2 x 2 casillas (tiras 27)
+F 0xC996 2,16
+D 0xC9B8 0xC9DA dibujo_C9B8 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 69, tiras 28)
+F 0xC9B8 2,16
+D 0xC9DA 0xC9FC dibujo_C9DA Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 71, tiras 29)
+F 0xC9DA 2,16
+D 0xC9FC 0xCA1E dibujo_C9FC Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 65, tiras 30)
+F 0xC9FC 2,16
+D 0xCA1E 0xCA40 dibujo_CA1E Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 70, tiras 31)
+F 0xCA1E 2,16
+D 0xCA40 0xCA62 dibujo_CA40 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 68, tiras 32)
+F 0xCA40 2,16
+D 0xCA62 0xCA84 dibujo_CA62 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 67, tiras 33)
+F 0xCA62 2,16
+D 0xCA84 0xCAA6 dibujo_CA84 Trozo de pared, suelo o techo: 2 x 2 casillas (fijo 3, objeto 0x28, cae 0x06, tiras 38)
+F 0xCA84 2,16
+D 0xCAA6 0xCAE8 dibujo_CAA6 Trozo de pared, suelo o techo: 4 x 2 casillas (fijo 45, tiras 39)
+F 0xCAA6 2,32
+D 0xCAE8 0xCB2A dibujo_CAE8 Trozo de pared, suelo o techo: 2 x 4 casillas (tiras 40)
+F 0xCAE8 2,16
+D 0xCB2A 0xCB6C dibujo_CB2A Trozo de pared, suelo o techo: 2 x 4 casillas (fijo 4, tiras 15)
+F 0xCB2A 2,16
+D 0xCB6C 0xCBAE dibujo_CB6C Trozo de pared, suelo o techo: 2 x 4 casillas (fijo 21, tiras 16)
+F 0xCB6C 2,16
+D 0xCBAE 0xCBF0 dibujo_CBAE Trozo de pared, suelo o techo: 2 x 4 casillas (fijo 15, tiras 17)
+F 0xCBAE 2,16
+D 0xCBF0 0xCC32 dibujo_CBF0 Trozo de pared, suelo o techo: 2 x 4 casillas (tiras 18)
+F 0xCBF0 2,16
+D 0xCC32 0xCC3C rayo_de_pie_dibujo Un trozo del rayo de pie: 1 x 1 casillas
+F 0xCC32 2,8
+D 0xCC94 0xCC9E llama_1 La llama de las velas: 1 x 1 casillas (llama 1)
+F 0xCC94 2,8
+D 0xCC9E 0xCCA8 llama_2 La llama de las velas: 1 x 1 casillas (llama 2)
+F 0xCC9E 2,8
+D 0xCCA8 0xCCB2 llama_3 La llama de las velas: 1 x 1 casillas (llama 3)
+F 0xCCA8 2,8
+D 0xCCB2 0xCCBC llama_4 La llama de las velas: 1 x 1 casillas (llama 4)
+F 0xCCB2 2,8
+D 0xCCBC 0xCCDE fuego_1 El fuego grande: 2 x 2 casillas (fuego 1)
+F 0xCCBC 2,16
+D 0xCCDE 0xCD00 fuego_2 El fuego grande: 2 x 2 casillas (fuego 2)
+F 0xCCDE 2,16
+D 0xCD00 0xCD22 fuego_3 El fuego grande: 2 x 2 casillas (fuego 3)
+F 0xCD00 2,16
+D 0xCD22 0xCD44 fuego_4 El fuego grande: 2 x 2 casillas (fuego 4)
+F 0xCD22 2,16
+D 0xCD44 0xCECE retrato El retrato de Dracula: 7 x 7 casillas (fijo 22)
+F 0xCD44 2,8
+D 0xCF7E 0xCFA0 estaca La estaca (clase 0x0D): 2 x 2 casillas (objeto 0x2C)
+F 0xCF7E 2,16
+D 0xCFA0 0xCFC2 martillo El martillo (clase 0x0C): 2 x 2 casillas (objeto 0x2E)
+F 0xCFA0 2,16
+D 0xCFC2 0xD064 gargola_1 Gargola: 4 x 5 casillas (fijo 24)
+F 0xCFC2 2,32
+D 0xD064 0xD106 gargola_2 Gargola: 4 x 5 casillas (fijo 20)
+F 0xD064 2,32
+D 0xD106 0xD128 cerradura_de_pieza El hueco de la pieza (clase 0x10): 2 x 2 casillas (objeto 0x22)
+F 0xD106 2,16
+D 0xD128 0xD14A ladrillo_suelto El ladrillo que hace de llave (clase 4): 2 x 2 casillas (objeto 0x2A)
+F 0xD128 2,16
+D 0xD14A 0xD16C hueco_del_ladrillo Su hueco (clase 8): 2 x 2 casillas (objeto 0x30)
+F 0xD14A 2,16
+D 0xD344 0xD366 marco_1 Pieza del marcador: 2 x 2 casillas (marco 1)
+F 0xD344 2,16
+D 0xD366 0xD388 marco_2 Pieza del marcador: 2 x 2 casillas (marco 2)
+F 0xD366 2,16
+D 0xD388 0xD3AA marco_3 Pieza del marcador: 2 x 2 casillas (marco 3)
+F 0xD388 2,16
+D 0xD3AA 0xD3CC marco_4 Pieza del marcador: 2 x 2 casillas (marco 4)
+F 0xD3AA 2,16
+D 0xD3CC 0xD3EE marco_5 Pieza del marcador: 2 x 2 casillas (marco 5)
+F 0xD3CC 2,16
+D 0xD3EE 0xD410 marco_6 Pieza del marcador: 2 x 2 casillas (marco 6)
+F 0xD3EE 2,16
+D 0xD410 0xD432 marco_7 Pieza del marcador: 2 x 2 casillas (marco 7)
+F 0xD410 2,16
+D 0xD432 0xD454 marco_8 Pieza del marcador: 2 x 2 casillas (marco 8)
+F 0xD432 2,16
+D 0xD454 0xD45E barra_fuerza Un trozo de la barra de la fuerza: 1 x 1 casillas
+F 0xD454 2,8
+D 0xD5F8 0xD64A moto_dibujo_1 La moto, con Phantomas pedaleando: 5 x 2 casillas (moto 1)
+F 0xD5F8 2,8
+D 0xD64A 0xD69C moto_dibujo_2 La moto, con Phantomas pedaleando: 5 x 2 casillas (moto 2)
+F 0xD64A 2,8
+D 0xD69C 0xD6EE moto_dibujo_3 La moto, con Phantomas pedaleando: 5 x 2 casillas (moto 3)
+F 0xD69C 2,8
+D 0xD6EE 0xD740 moto_dibujo_4 La moto, con Phantomas pedaleando: 5 x 2 casillas (moto 4)
+F 0xD6EE 2,8
+D 0xD740 0xD762 rueda La rueda de la moto (clase 0x14): 2 x 2 casillas (objeto 0x26)
+F 0xD740 2,16
+D 0xD762 0xDAAC titulo PHANTOMAS II, de la presentacion: 15 x 7 casillas
+F 0xD762 2,8
+D 0xC3A6 0xC3E8 dibujo_sin_uso_1 Un dibujo de 4 x 2 casillas que no esta en ninguna tabla: ninguna instruccion lo usa
+F 0xC3A6 2,32
+D 0xC3E8 0xC422 dibujo_sin_uso_2 La cabecera de otro de 4 x 2, todo a cero y cortado por el siguiente dibujo; tampoco se usa
+F 0xC3E8 2,28
+D 0xCC3C 0xCC5E ascensor_dibujo El sprite del ascensor, con su tamano delante
+F 0xCC3C 2,32
+D 0xCC5E 0xCC70 dardo_derecha El dardo hacia la derecha: tamano (lo lee 0xA0B3) y 16 bytes
+F 0xCC5E 2,16
+D 0xCC70 0xCC82 dardo_abajo El dardo hacia abajo
+F 0xCC70 2,16
+D 0xCC82 0xCC94 dardo_izquierda El dardo hacia la izquierda
+F 0xCC82 2,16
+D 0xCECE 0xCF56 estallido Los cuatro dibujos del estallido: 0x901D usa su primera casilla para los muros y 0xA921 los enteros para el conde
+F 0xCECE 2,32,2,32,2,32,2,32
+D 0xCF56 0xCF7E estallido_sobra Cuarenta bytes detras del estallido que no usa ninguna instruccion
+F 0xCF56 8
+D 0xD16C 0xD344 letras El juego de letras, desde el espacio (0x20) hasta la Z y seis mas. La base es 0xD06C: 0x8639
+F 0xD16C 8
+D 0xD45E 0xD476 libre_D45E Veinticuatro ceros
+D 0xD476 0xD4EE marcador_lista Las 40 piezas del marcador: X en pixeles, altura mas 0x50 y numero de pieza
+F 0xD476 3
+D 0xD4EE 0xD573 tonada_sin_uso 66 parejas (duracion, nota) acabadas en 0xFF. Las duraciones son 2, 4 y 8, y las notas, de -10 a 14, solo caen en la escala mayor (0 2 4 5 7 9 11 de cada doce). Ninguna instruccion las lee
+F 0xD4EE 16
+D 0xD573 0xD5CC libre_D573 Ceros
+D 0xD5CC 0xD5EE corazon El corazon de Dracula, desde el decimo acierto del combate
+F 0xD5CC 2,32
+D 0xD5EE 0xD5F8 marca_dibujo La marca de la fuerza: una casilla
+F 0xD5EE 2,8
+D 0xDAAC 0xDB01 relleno_DAAC Restos de lo que hubiera en memoria: ninguna instruccion los usa
